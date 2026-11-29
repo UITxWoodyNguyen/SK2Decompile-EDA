@@ -1,0 +1,271 @@
+{
+  "total_samples": 567,
+  "phase1_error_breakdown": {
+    "none": 218,
+    "assertion_or_abort_error": 177,
+    "other_compile_error": 52,
+    "syntax_error": 51,
+    "segfault_error": 29,
+    "type_or_symbol_error": 28,
+    "infinite_loop_timeout": 8,
+    "runtime_signal_error": 4
+  },
+  "phase2_error_breakdown": {
+    "none": 166,
+    "assertion_or_abort_error": 114,
+    "type_or_symbol_error": 108,
+    "syntax_error": 98,
+    "other_compile_error": 57,
+    "segfault_error": 17,
+    "infinite_loop_timeout": 4,
+    "runtime_signal_error": 3
+  },
+  "transition_stats": {
+    "fixed_compile_by_phase2": 10,
+    "broken_compile_by_phase2": 142,
+    "fixed_exec_by_phase2": 4,
+    "broken_exec_by_phase2": 56
+  },
+  "phase2_failed_examples": [
+    {
+      "index": "HumanEval-C-1",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "segfault_error",
+      "p2_err_msg": "SIGSEGV (Segmentation fault)"
+    },
+    {
+      "index": "HumanEval-C-1",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "segfault_error",
+      "p2_err_msg": "SIGSEGV (Segmentation fault)"
+    },
+    {
+      "index": "HumanEval-C-2",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmpsk6m7amq/prog.c:27:46: error: ‘returnx’ undeclared (first use in this function)"
+    },
+    {
+      "index": "HumanEval-C-5",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "segfault_error",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmp564boxej/prog.c:27:61: error: ‘elsei’ undeclared (first use in this function)"
+    },
+    {
+      "index": "HumanEval-C-5",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "segfault_error",
+      "p2_err_type": "segfault_error",
+      "p2_err_msg": "SIGSEGV (Segmentation fault)"
+    },
+    {
+      "index": "HumanEval-C-6",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "type_or_symbol_error",
+      "p2_err_msg": "/tmp/tmpf0k9g13f/prog.c:28:52: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-6",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmprtfmpgv3/prog.c:28:518: error: ‘num_levels_found’ undeclared here (not in a function); did you mean ‘num_levels’?"
+    },
+    {
+      "index": "HumanEval-C-6",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmp25qxrnzp/prog.c:28:518: error: ‘num_levels_found’ undeclared here (not in a function); did you mean ‘num_levels’?"
+    },
+    {
+      "index": "HumanEval-C-7",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "other_compile_error",
+      "p2_err_msg": "/tmp/tmpofd5bex_/prog.c:28:112: error: ‘num_matching_strings’ redeclared as different kind of symbol"
+    },
+    {
+      "index": "HumanEval-C-7",
+      "func_name": "func0",
+      "opt": "O1",
+      "p1_err_type": "none",
+      "p2_err_type": "other_compile_error",
+      "p2_err_msg": "/tmp/tmptgsziezv/prog.c:28:289: error: invalid type argument of unary ‘*’ (have ‘int’)"
+    },
+    {
+      "index": "HumanEval-C-8",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmprjso0ik7/prog.c:26:5: error: expected identifier or ‘(’ before ‘long’"
+    },
+    {
+      "index": "HumanEval-C-9",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmp4x1070_a/prog.c:27:30: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-9",
+      "func_name": "func0",
+      "opt": "O1",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmpzu6otrmw/prog.c:27:35: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-9",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "none",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmpjkeonbga/prog.c:27:24: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-9",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "none",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmpguju90kv/prog.c:27:24: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-10",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "p2_err_msg": "SIGABRT (Assertion failed / Abort)"
+    },
+    {
+      "index": "HumanEval-C-10",
+      "func_name": "func0",
+      "opt": "O1",
+      "p1_err_type": "segfault_error",
+      "p2_err_type": "type_or_symbol_error",
+      "p2_err_msg": "/tmp/tmplaie8b_7/prog.c:28:177: error: ‘gotoL1’ undeclared (first use in this function)"
+    },
+    {
+      "index": "HumanEval-C-10",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "p2_err_msg": "SIGABRT (Assertion failed / Abort)"
+    },
+    {
+      "index": "HumanEval-C-10",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "p2_err_msg": "SIGABRT (Assertion failed / Abort)"
+    },
+    {
+      "index": "HumanEval-C-11",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "type_or_symbol_error",
+      "p2_err_msg": "/tmp/tmpvwio386b/prog.c:28:195: error: ‘elsec’ undeclared (first use in this function)"
+    },
+    {
+      "index": "HumanEval-C-11",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "none",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmp51g8og14/prog.c:28:152: error: expected ‘)’ before ‘}’ token"
+    },
+    {
+      "index": "HumanEval-C-12",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "none",
+      "p2_err_type": "type_or_symbol_error",
+      "p2_err_msg": "/tmp/tmpxo1osd5s/prog.c:27:33: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-13",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "p2_err_msg": "SIGABRT (Assertion failed / Abort)"
+    },
+    {
+      "index": "HumanEval-C-14",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "p2_err_msg": "/tmp/tmpti5acdl3/prog.c:28:233: error: redefinition of ‘j’"
+    },
+    {
+      "index": "HumanEval-C-15",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "p2_err_msg": "SIGABRT (Assertion failed / Abort)"
+    },
+    {
+      "index": "HumanEval-C-15",
+      "func_name": "func0",
+      "opt": "O1",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "p2_err_msg": "SIGABRT (Assertion failed / Abort)"
+    },
+    {
+      "index": "HumanEval-C-15",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "segfault_error",
+      "p2_err_type": "segfault_error",
+      "p2_err_msg": "SIGSEGV (Segmentation fault)"
+    },
+    {
+      "index": "HumanEval-C-15",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "p2_err_msg": "SIGABRT (Assertion failed / Abort)"
+    },
+    {
+      "index": "HumanEval-C-17",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "syntax_error",
+      "p2_err_msg": "/tmp/tmp0qa44y6w/prog.c:28:5: error: expected identifier or ‘(’ before ‘long’"
+    },
+    {
+      "index": "HumanEval-C-17",
+      "func_name": "func0",
+      "opt": "O1",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "other_compile_error",
+      "p2_err_msg": "/tmp/tmp1rbe71k2/prog.c:28:154: error: called object ‘strlen’ is not a function or function pointer"
+    }
+  ]
+}

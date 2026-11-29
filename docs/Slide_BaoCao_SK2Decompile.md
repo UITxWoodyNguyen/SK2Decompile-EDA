@@ -1,311 +1,175 @@
 ---
 marp: true
-theme: gaia
-_class: lead
+theme: default
 paginate: true
-backgroundColor: #0f172a
-color: #f8fafc
-style: |
-  section {
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    padding: 40px 50px;
-  }
-  h1 {
-    color: #38bdf8;
-    font-size: 1.6em;
-  }
-  h2 {
-    color: #38bdf8;
-    font-size: 1.25em;
-    border-bottom: 1px solid #334155;
-    padding-bottom: 8px;
-  }
-  h3 {
-    color: #818cf8;
-    font-size: 1.05em;
-  }
-  table {
-    font-size: 0.72em;
-    width: 100%;
-    border-collapse: collapse;
-  }
-  th {
-    background-color: #1e293b;
-    color: #38bdf8;
-  }
-  td, th {
-    border: 1px solid #334155;
-    padding: 6px 10px;
-  }
-  pre {
-    background-color: #020617;
-    border: 1px solid #334155;
-    font-size: 0.65em;
-    padding: 10px;
-    border-radius: 6px;
-  }
-  .highlight {
-    color: #10b981;
-    font-weight: bold;
-  }
-  .badge {
-    background: #1e293b;
-    border: 1px solid #38bdf8;
-    color: #38bdf8;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 0.7em;
-  }
 ---
 
-# BÁO CÁO THỰC NGHIỆM BIÊN DỊCH NGƯỢC HAI PHA SK²DECOMPILE
-### Tái lập, Kiểm chứng Độc lập & Đối chiếu Kết quả (arXiv:2509.22114)
+# Đánh Giá Thực Nghiệm SK²Decompile (arXiv:2509.22114)
+## Tổng Hợp 3 Lần Chạy EDA, Ablation Phase 1 vs Phase 2 & Đối Chiếu Bài Báo Gốc
 
-**Đơn vị thực hiện:** Nhóm Nghiên cứu & Thực nghiệm UIT  
-**Môi trường:** 2x GPU NVIDIA Tesla T4 (vLLM FP16)  
-**Quy mô:** 880 mẫu C Thực tế & 567 mẫu HumanEval-C  
-**Ngày báo cáo:** 22/11/2026
+- **Dự án:** `Malw-Obf-LLM / SK2Decompile-EDA`
+- **Tập dữ liệu kiểm thử:** 880 mẫu Real-world C (`O0–O3`) & 567 mẫu HumanEval-C (`O0–O3`)
+- **Hạ tầng:** Kaggle `2 × NVIDIA T4` (vLLM FP16) & CPU GCC Compiler / R2I Evaluator
 
 ---
 
-## 1. Đặt Vấn Đề: Rào Cản trong Biên Dịch Ngược
+## Slide 2: Cấu Trúc Trình Bày (6 Phần)
 
-* **Bài toán:** Phục hồi mã nguồn bậc cao (C) từ stripped binaries phục vụ phân tích mã độc (Malware Analysis) và an toàn thông tin.
-* **Hạn chế của Decompiler Luật tĩnh (IDA Pro / Ghidra):**
-  - Biến vô danh khó hiểu (`v1, v2, a1`), con trỏ thô (`_QWORD, _DWORD`).
-  - Mất hoàn toàn ngữ nghĩa của lập trình viên $\rightarrow$ Tốn rất nhiều thời gian dịch ngược thủ công.
-* **Điểm nghẽn của LLM Đơn pha (LLM4Decompile):**
-  - Quá tải khi vừa giải cấu trúc giải thuật, vừa đoán tên định danh.
-  - Sinh ảo giác cú pháp; Re-executability sụt giảm nghiêm trọng ở `-O2/-O3`.
-* **Nghịch lý đánh đổi:** Khó cân bằng giữa tính đúng đắn cấu trúc và độ dễ đọc ngữ nghĩa.
+1. **Nội dung bài báo gốc:** Vấn đề dịch ngược nhị phân & kiến trúc hai pha *Skeleton to Skin*.
+2. **Thiết kế thực nghiệm & Kết quả gốc:** Benchmarks (HumanEval-C, MBPP, ExeBench, GitHub2025) & metrics.
+3. **Kết quả từng lần EDA (1, 2, 3):** Thiết kế, dữ liệu, số liệu & hiệu chỉnh sau từng lần chạy + **Ablation P1 vs P2**.
+4. **So sánh 3 lần chạy:** Tiến hóa từ Baseline lỗi (`0.71%`) → Lần 2 (`27.51%`) → Lần 3 (`29.28%` P2 / `38.45%` P1).
+5. **So sánh với bài báo gốc:** Gap Analysis & 5 nguyên nhân gốc từ mã nguồn inference.
+6. **Kết luận & Hướng phát triển:** Kiến trúc *"Safe Skin"* bảo toàn AST Phase 1 & ứng dụng phân tích mã độc.
 
 ---
 
-## 2. Kiến Trúc SK²Decompile: Skeleton to Skin
+## Slide 3: Phần 1 — Nội Dung Bài Báo Gốc (SK²Decompile)
 
-* **Ý tưởng:** Phân rã bài toán thành 2 pha độc lập tuần tự:
-
-```
-[Mã nhị phân / IDA Pseudocode]
-             │
-             ▼
-┌──────────────────────────────────────────────┐
-│  PHA 1: KHÔI PHỤC CẤU TRÚC (SKELETON)         │
-│  sk2decompile-struct-6.7b | Compiler-guided RL│
-│  - Biến tạm generic: var1, var2, func0       │
-└──────────────────────────────────────────────┘
-             │  [Structure IR]
-             ▼
-┌──────────────────────────────────────────────┐
-│  PHA 2: TÁI TẠO ĐỊNH DANH (SKIN)             │
-│  sk2decompile-ident-6.7b  | Semantic Sim RL   │
-│  - Định danh giàu ngữ nghĩa: numbers, len,...│
-└──────────────────────────────────────────────┘
-```
-
-* **Công bố của tác giả:** Đạt **69.00% Re-executability** trên HumanEval-C (vượt GPT-5-mini 56.75%).
+- **Điểm nghẽn dịch ngược đơn pha:** IDA Pro tạo mã giả khó đọc (`v1`, `a1`, `_DWORD`); các LLM đơn pha bị quá tải khi vừa sửa cấu trúc `-O1..-O3` vừa đoán tên định danh ngữ nghĩa.
+- **Giải pháp phân rã 2 pha (*Skeleton to Skin*):**
+  - **Tiền xử lý:** Chuẩn hóa mã giả IDA thành `ida_pseudo_norm`.
+  - **Phase 1 — Skeleton (`sk2decompile-struct-6.7b`):** Tái tạo luồng điều khiển & cấu trúc thành mã trung gian (IR) với tên biến ẩn danh (`var_0`, `func_0`), kết hợp **Reinforcement Learning (RL)**.
+  - **Phase 2 — Skin (`sk2decompile-ident-6.7b`):** Nhận IR từ Phase 1 để suy luận tên biến, tên hàm dễ đọc cho con người (*Readability*).
 
 ---
 
-## 3. Thiết Kế Phương Án Thực Nghiệm Độc Lập
+## Slide 4: Phần 2 — Thiết Kế & Kết Quả Công Bố Của Bài Báo Gốc
 
-* **Hạ tầng tính toán:** 2x NVIDIA Tesla T4 16GB VRAM (Kaggle Cloud).
-* **Framework:** `vLLM v0.34.0` (`tensor_parallel_size=2`, `dtype="half"` FP16, `gpu_memory_utilization=0.85`).
-* **Cấu hình suy luận:** `max_model_len=8192`, `max_new_tokens=1536`, `temperature=0.0`.
+- **Dữ liệu & Metrics:**
+  - *HumanEval-C & MBPP-C (O0–O3):* Đo **Re-compilation** & **Re-executability** (pass unit-test `assert`).
+  - *ExeBench & GitHub2025:* Đo **R2I** & **GPT-Judge Readability** (thang 1–5).
 
-| Tiêu chí | Pha 1: Structure (struct-6.7b) | Pha 2: Identifier (ident-6.7b) |
-| :--- | :---: | :---: |
-| Thời gian nạp mô hình | 413.16s (~6.9m) | 386.06s (~6.4m) |
-| Thời gian suy luận (880 mẫu) | 4,153.99s (~69.2m) | 3,904.69s (~65.1m) |
-| Tốc độ sinh token | **75.22 tokens/s** | **80.54 tokens/s** |
-| Chiếm dụng VRAM mỗi GPU | 13,007 MiB (84.7%) | 12,999 MiB (84.6%) |
-| **Tổng thời gian GPU 2 pha** | \multicolumn{2}{c}{**~8,058 giây (~2.24 giờ GPU liên tục)**} |
+| Tập dữ liệu & Mô hình | O0 | O1 | O2 | O3 | AVG |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| HumanEval-C (Idioms / LLM4Decompile / GPT-5-mini) | — | — | — | — | 29.81% / 41.71% / 56.75% |
+| **HumanEval-C — SK²Decompile (Full RL)** | **86.59%** | **70.59%** | **61.31%** | **57.52%** | **69.00%** *(GPT: 4.24/5)* |
+| **MBPP-C — SK²Decompile (Full RL)** | **69.76%** | **62.33%** | **54.83%** | **51.58%** | **59.63%** *(GPT: 4.12/5)* |
 
----
-
-## 4. Ba Kỹ Thuật Đảm Bảo Khả Năng Tái Lập
-
-1. **Khử lỗi BPE Detokenizer của vLLM (`Ġ`, `Ċ`, `ĉ`):**
-   - Bộ giải mã BPE ánh xạ khoảng trắng thành `Ġ`, newline thành `Ċ`, tab thành `ĉ`.
-   - Bắt buộc xử lý thay thế chuỗi trước khi biên dịch, tránh lỗi GCC `stray \304 in program` khiến Re-compilation rơi về 0%.
-2. **Nâng Ngữ cảnh 8192 & Safe Prompt Trimming:**
-   - Ở mức `-O2/-O3`, loop unrolling và inlining đẩy kích thước prompt > 6,000 tokens.
-   - Cắt gọt an toàn (`MAX_PROMPT_TOKENS = 8192 - 1536 - 64`) triệt tiêu hoàn toàn lỗi CUDA OOM.
-3. **Bộ Header Chuẩn Thay Thế `psychec`:**
-   - Parser `psychec` trong repo tác giả hay bị Segmentation Fault trên struct phức tạp.
-   - Dùng bộ `STD_HEADERS` chuẩn kết hợp mock signatures giúp cô lập lỗi thuần túy do mô hình.
+- **Ablation gốc (HumanEval-C):** `pseudo-src` (~54.86%) → `pseudo-ir-src` (63.75%) → `+RL` (**69.00%**). R2I tăng **+18.4%** (ExeBench) & **+29.4%** (GitHub2025).
 
 ---
 
-## 5. Kết Quả trên Tập Dự Án C Thực Tế (880 mẫu - Đã tinh chỉnh R2I)
+## Slide 5: Phần 3 (1/3) — EDA Lần 1 (Baseline)
 
-* **Nguồn dữ liệu:** Trích từ các dự án mã nguồn mở lớn (MariaDB, MySQL, EloqSQL).
-* **Đặc điểm:** Hàm trích rời, thiếu global context/unit test $\rightarrow$ Cột Re-exec ghi nhận **N/A**.
-
-| Mức tối ưu (Opt) | Re-compilation (%) | Re-executability (%) | R2I Phase 1 / Phase 2 | Edit Similarity (%) |
-| :---: | :---: | :---: | :---: | :---: |
-| **-O0** | 15.32 | N/A* | 67.53 / 62.53 | 31.17 |
-| **-O1** | 5.53 | N/A* | 79.76 / 51.77 | 30.04 |
-| **-O2** | 9.00 | N/A* | 100.00 / 33.33 | 30.48 |
-| **-O3** | 15.77 | N/A* | 72.85 / 67.34 | 26.36 |
-| **ALL_AVG** | **11.59** | **N/A\*** | **79.38 / 54.56** | **29.42** |
-
-* **Đột phá R2I:** Khắc phục lỗi zero-imputation; R2I phản ánh trung thực chất lượng AST: Pha 1 đạt **79.38 điểm**, Pha 2 đạt **54.56 điểm**.
-* **Phân bố lỗi biên dịch:** Lỗi thiếu struct/kiểu chiếm **66.82%** (588 ca); Lỗi cú pháp chiếm **20.23%** (178 ca); Biên dịch thành công: **12.95%** (114 ca).
+- **Thiết kế & Dữ liệu:** Chạy nguyên bản suy luận từ `ida_pseudo` (`max_len = 4096`), giữ nguyên BPE `Ġ/Ċ`, không khôi phục tên hàm test trên HumanEval-C, tính trung bình R2I gồm cả mẫu `0.0`.
+- **Kết quả Lần 1:**
+  - *880 mẫu Real-world C:* Re-comp **15.45%**; R2I bị kéo xuống **7.51 / 5.90**; P1/P2 Syntax Err: `136 / 183`; Lan truyền lỗi: `727`.
+  - *567 mẫu HumanEval-C:* Re-comp **0.71%**; Re-exec **0.71%** (chỉ 4/567 mẫu pass); Edit Sim **32.79%**.
+- **4 lỗi hạ tầng phát hiện & cần sửa:**
+  1. Ký tự BPE `Ġ`/`Ċ` làm GCC lỗi lexical.
+  2. Sai lệch tên hàm driver (`func0`) trên HumanEval-C → lỗi linker `undefined reference`.
+  3. Thiếu `STD_HEADERS` khi biên dịch độc lập.
+  4. R2I gộp mẫu `0.0` (lỗi AST `pycparser`) làm méo trung bình.
 
 ---
 
-## 6. Điểm Nghẽn Kiến Trúc: Lan Truyền Lỗi 1 Chiều
+## Slide 6: Phần 3 (2/3) — EDA Lần 2 (Sửa R2I & Phát Hiện Thoái Lui Regex)
 
-* **Phân tích định lượng từ `sk2_error_classification.json`:**
-  - **Lan truyền lỗi trực tiếp:** Có tới **760 ca** trong tổng 766 ca lỗi từ Pha 1 kéo dài sang Pha 2 (**99.22%**).
-  - **Khả năng tự sửa của Pha 2:** Vỏn vẹn **6 ca** (chiếm **0.78%**).
-  - **Lỗi cú pháp phát sinh mới ở Pha 2:** Tăng từ 178 ca lên 270 ca (do đổi tên gây đụng từ khóa hoặc gán kiểu không tương thích).
-
-```
-[766 ca lỗi ở Pha 1]
-         │
-         ├───► 760 ca (99.22%) tiếp tục lỗi ở Pha 2 (Lan truyền tất định)
-         └───► 6 ca (0.78%) được Pha 2 tự sửa
-```
-
-* **Kết luận khoa học:** Pha 2 thuần túy đổi tên (Renaming); hoàn toàn bất lực trong việc sửa chữa sai lệch cấu trúc của Pha 1.
+- **Thiết kế hiệu chỉnh:** Lọc `sub[sub > 0].mean()` cho R2I; triển khai `sanitize_c_code` v1 (gỡ `Ġ/Ċ`, phục hồi tên `func0`) trên HumanEval-C; thêm regex tách từ khóa C trên tập 880 mẫu.
+- **Kết quả Lần 2:**
+  - *HumanEval-C (567):* Re-comp nhảy từ **0.71% → 52.73%**, Re-exec đạt **27.51%** (`O0: 40.24%`).
+  - *Real-world C (880):* R2I P1/P2 đạt thực chất **79.38 / 54.56**; nhưng **Re-comp tụt từ 15.45% → 11.59%** và Syntax Err P2 tăng vọt `183 → 270`!
+- **Nguyên nhân thoái lui & hướng sửa Lần 3:**
+  - Regex `\b(kw)([a-zA-Z0-9_])` cắt vụn định danh hợp lệ (`int32_t → int 32_t`, `internal → int ernal`).
+  - Lần 3: Xóa regex phá hoại, thêm typedef Hex-Rays/MySQL + Type-Stubbing, sửa `param shadowing`/`brace balancing` và chạy **Ablation P1 vs P2**.
 
 ---
 
-## 7. Bước Nhảy Vọt trên Benchmark HumanEval-C (567 mẫu)
+## Slide 7: Phần 3 (3/3) — EDA Lần 3: Kết Quả Trên 880 Mẫu Real-world C
 
-* Khắc phục hiện tượng Token Collapsing và hoàn thiện hàm khôi phục tên hàm:
+- **Hiệu chỉnh kỹ thuật:** Safe Sanitizer v2 (không cắt từ khóa), thêm `STD_HEADERS` (`uchar, uint, ulong, my_bool, _BYTE, _DWORD, _QWORD`), `GCC_COMPAT_FLAGS` và `generate_type_stubs` (`inf_type.py`).
 
-| Mức tối ưu | Re-comp (Lần 1) | Re-comp (Mới nhất) | Re-exec (Lần 1) | Re-exec (Mới nhất) | Hệ số cải thiện |
+| Mức tối ưu | Re-Comp Strict | Re-Comp Type-Stubbed | R2I Phase 1 | R2I Phase 2 | Edit Sim |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **-O0** | 1.22% | **55.49%** | 1.22% | **40.24%** | <span class="highlight">x33.0 lần</span> |
-| **-O1** | 0.65% | **55.56%** | 0.65% | **29.41%** | <span class="highlight">x45.2 lần</span> |
-| **-O2** | 0.73% | **50.36%** | 0.73% | **21.17%** | <span class="highlight">x29.0 lần</span> |
-| **-O3** | 0.00% | **47.79%** | 0.00% | **14.16%** | <span class="highlight">Từ đáy 0%</span> |
-| **ALL_AVG** | **0.71%** | **52.73%** | **0.71%** | **27.51%** | <span class="highlight">x38.7 lần</span> |
+| **O0 / O1** | 22.07% / 8.29% | **22.97%** / 8.29% | 69.72 / 74.41 | 57.84 / 59.66 | 31.22% / 30.04% |
+| **O2 / O3** | 13.00% / 17.84% | 13.00% / **18.67%** | 88.89 / 72.85 | 44.44 / 67.34 | 30.43% / 26.35% |
+| **ALL_AVG** | **15.45%** | **15.91%** *(+4 ca)* | **76.09** | **57.85** *(+3.29 vs L2)* | **29.42%** |
 
-* **Re-compilation:** Tăng vọt lên **52.73%** (đạt 65% con số của tác giả).
-* **Re-executability:** Tăng lên **27.51%** (mức `-O0` đạt tới **40.24%**).
+- **Phân loại lỗi:** P1 syntax giảm xuống **130** (thấp nhất 3 lần), P2 syntax giảm **-91 ca** (`270 → 179`), còn **565** lỗi `type_or_symbol_error` do thiếu ngữ cảnh struct/macro đa file.
 
 ---
 
-## 8. Phân Tích Khoảng Cách (Gap Analysis)
+## Slide 8: Phần 3 (Ablation) — EDA Lần 3: HumanEval-C Phase 1 vs Phase 2
 
-### Tại sao Lần chạy 1 chỉ đạt 0.71%?
-* Hiện tượng **Token Collapsing**: vLLM giải mã dính chùm từ khóa: `intlonglongfunc0`, `return1;`, `::char**`.
-* Hàm `restore_func_name` cũ không nhận dạng được tên hàm do dính tiền tố C++.
+- **Hiệu chỉnh & Thực nghiệm:** Chạy lại GPU Phase 2 (9m08s) với `fix_param_shadowing`, `balance_braces`, đồng thời đo trực tiếp cả **Phase 1 IR** lẫn **Phase 2** trên 567 mẫu.
 
-### Nguyên nhân khoảng cách còn lại (27.51% vs 69.00% của Bài báo):
-1. **Harness & AST Sanitizer độc quyền:** Tác giả tích hợp luật AST tự động ép kiểu toán học (`math.h`, `fmin`, `round`).
-2. **Suy giảm theo bậc tối ưu (-O0: 40.24% ➔ -O3: 14.16%):** Loop unrolling & inlining làm phẳng đồ thị CFG; mô hình 6.7B khó đảo ngược phép toán bitwise phức tạp.
-3. **Semantic Drift:** Mô hình tự đổi `float` thành `double` làm lệch độ chính xác khi so sánh số thực `fabs()`.
+| Mức tối ưu | P1 Re-Comp | P2 Re-Comp | P1 Re-Exec | P2 Re-Exec | P1 Edit Sim | P2 Edit Sim |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **O0** | **72.56%** | 50.61% | **53.05%** | 37.20% | 35.07% | **40.26%** |
+| **O1** | **75.82%** | 56.21% | **39.22%** | 35.29% | 31.16% | **33.63%** |
+| **O2** | **78.83%** | 55.47% | **31.39%** | 22.63% | 31.81% | **32.85%** |
+| **O3** | **82.30%** | 52.21% | **24.78%** | 17.70% | 31.44% | **32.03%** |
+| **ALL_AVG** | **76.90%** | **53.62%** | **38.45%** | **29.28%** | 32.50% | **35.04%** |
 
----
-
-## 9. Đối Chiếu với Bài Báo Gốc & Các Baseline SOTA
-
-| Mô hình / Phương pháp | HE-C Re-exec (AVG) | Mức -O0 | Mức -O3 | Đánh giá Khả dụng Thực tế |
-| :--- | :---: | :---: | :---: | :--- |
-| **SK²Decompile (Tác giả)** | **69.00%** | 86.59% | 57.52% | SOTA; trong pipeline kín |
-| **GPT-5-mini (Baseline)** | 56.75% | 67.07% | 49.56% | Tốt nhưng tốn phí API |
-| **LLM4Decompile (Baseline)** | 41.71% | 67.07% | 28.32% | Đơn pha; sụp đổ ở -O3 |
-| **Idioms (Rule-based)** | 29.81% | 70.73% | 10.62% | Kém ở vòng lặp phức tạp |
-| **SK²Decompile (Lần 1)** | 0.71% | 1.22% | 0.00% | Bị nghẽn bởi lỗi BPE |
-| **SK²Decompile (Mới nhất)** | **27.51%** | **40.24%** | **14.16%** | **Re-comp 52.73%; khôi phục định danh cực tốt** |
-
-* **Nhận định:** Tại mức không tối ưu hóa (`-O0`), thực nghiệm độc lập đạt **40.24% Re-executability**, khẳng định năng lực vượt trội của mô hình.
+- **Bước tiến Lần 3 vs Lần 2:** Phase 2 tăng từ `27.51% → 29.28%` Re-exec (`O1: 35.29%`, `O2: 22.63%`, `O3: 17.70%`), và **Phase 1 IR đạt tới 76.90% Re-comp / 38.45% Re-exec**!
 
 ---
 
-## 10. Case Study 1: Thành Công Tái Tạo Định Danh
+## Slide 9: Phần 3 (Ma Trận Chuyển Đổi) — Nghịch Lý Phase 1 → Phase 2
 
-**Hàm:** `dump_header_page` (`ma_loghandler.c`, MariaDB, `-O0`)
-
-* **Pha 1 (Structure IR - Khung xương biến tạm):**
-```c
-void dump_header_page(unsigned char *var1) {
-    struct type1 var14; int var8, var9, var10;
-    translog_interpret_file_header(&var14, var1);
-    localtime_r(&var14.field1, &var14.field2);
-    var8 = var14.field2.field3 + 1900;
-    printf("Timestamp: %04d.%02d.%02d...", var8, var9, var10);
-}
-```
-
-* **Pha 2 (Identifier Skinning - Da thịt giàu ngữ nghĩa):**
-```c
-void dump_header_page(unsigned char *page) {
-    struct translog_file_header header; int year, month, day;
-    translog_interpret_file_header(&header, page);
-    localtime_r(&header.timestamp, &header.tm);
-    year  = header.tm.tm_year + 1900;
-    printf("Timestamp: %04d.%02d.%02d...", year, month, day);
-}
-```
-$\rightarrow$ `var1` $\rightarrow$ `page`, `var14` $\rightarrow$ `header`, `var8..10` $\rightarrow$ `year, month, day` chuẩn xác 100%!
+- **Thống kê dịch chuyển (`transition_stats`, 567 mẫu):**
+  - Phase 2 sửa được: **10** compile / **4** exec.
+  - Phase 2 **làm gãy**: **142 mẫu đã compile ở Phase 1** & **56 mẫu đã PASS unit-test ở Phase 1**!
+- **Biến động phân loại lỗi (`P1 → P2`):**
+  - `PASS (none)`: **218 → 166** (-52 mẫu)
+  - `type_or_symbol_error`: **28 → 108** (**tăng 3.86×**)
+  - `syntax_error`: **51 → 98** (**tăng 1.92×**)
+- **Nguyên nhân từ `phase2_failed_examples`:** Sinh tên biến mới gây dính từ khóa (`intmax`, `returnx`, `elsei`, `elsec`, `gotoL1`) và đụng độ hàm thư viện chuẩn (`strlen`).
 
 ---
 
-## 11. Case Study 2: Sửa Lỗi Token Collapsing (func0)
+## Slide 10: Phần 4 — Tổng Hợp So Sánh 3 Lần Chạy EDA
 
-**Mẫu:** `HumanEval-C-0` (Tìm cặp số thực có khoảng cách < ngưỡng threshold)
+| Thước đo | Lần 1 (Baseline) | Lần 2 (R2I + Regex lỗi) | Lần 3 (Safe v2 + Stub) | Lần 3 — Phase 1 IR |
+| :--- | :---: | :---: | :---: | :---: |
+| **HumanEval-C Re-Comp** | 0.71% | 52.73% | **53.62%** | **76.90%** |
+| **HumanEval-C Re-Exec** | 0.71% | 27.51% | **29.28%** | **38.45%** |
+| **HumanEval-C Edit Sim** | 32.79% | 34.99% | **35.04%** | 32.50% |
+| **Real-world Re-Comp** | 15.45% | 11.59% *(thoái lui)* | **15.91%** *(Type-Stub)* | — |
+| **Real-world R2I (P1 / P2)** | 7.51 / 5.90 | 79.38 / 54.56 | 76.09 / **57.85** | 76.09 |
+| **Real-world P2 Syntax Err** | 183 | 270 | **179** | 130 (P1) |
 
-* **Trước khi sửa (Lần 1 - FAIL):**
-```c
-intlonglongfunc0(float*x,intn,floateps){
-    inti,j; for(i=0;i<n;i++) for(j=i+1;j<n;j++)
-        if(fabs(x[i]-x[j])<eps) return1; // <-- Lỗi GCC: 'return1' undeclared
-    return0;
-}
-// GCC: unknown type 'intlonglongfunc0' -> FAIL
-```
-
-* **Sau khi lọc qua Sanitizer (Lần chạy mới - PASS):**
-```c
-int func0(float *x, int n, float eps) {
-    int i, j;
-    for (i = 0; i < n; i++)
-        for (j = i + 1; j < n; j++)
-            if (fabs(x[i] - x[j]) < eps) return 1;
-    return 0;
-}
-// GCC: Biên dịch 100% -> PASS toàn bộ 4/4 assertions unit test!
-```
+- **Điểm nhấn:** Sửa pipeline đánh giá nâng Re-exec HumanEval-C **gấp 41 lần** (`0.71% → 29.28%`), sửa thoái lui regex nâng R2I Phase 2 lên `57.85` và Type-Stubbing đạt `15.91%`.
 
 ---
 
-## 12. Kết Luận & Đóng Góp Thực Nghiệm
+## Slide 11: Phần 5 (1/2) — Đối Chiếu Định Lượng Với Bài Báo Gốc
 
-1. **Kiểm chứng tính khả thi của kiến trúc Two-Phase:**
-   - Việc tách biệt khôi phục cấu trúc và tái tạo định danh là hoàn toàn đúng đắn.
-   - Pha 2 giải quyết triệt để bài toán Readability cho chuyên gia dịch ngược mã độc.
-2. **Khắc phục điểm nghẽn kỹ thuật triển khai:**
-   - Chứng minh sự sụt giảm ở lần 1 do lỗi detokenizer; sau khi chuẩn hóa, Re-compilation đạt **52.73%** và Re-executability đạt **27.51%** (O0 đạt **40.24%**).
-3. **Phát hiện giới hạn lan truyền lỗi 1 chiều:**
-   - 99.05% lỗi từ Pha 1 kéo dài sang Pha 2; kiến trúc tuần tự không thể tự chữa lành nếu Pha 1 sai lệch cấu trúc.
-4. **Giá trị ứng dụng thực tiễn:**
-   - Là công cụ **AI Copilot bán tự động** hỗ trợ đắc lực cho đội ngũ SOC/Reverse Engineering tại UIT.
+| Chỉ số HumanEval-C | Bài báo gốc (Full RL) | EDA Lần 3 — Phase 1 IR | EDA Lần 3 — Phase 2 | Khoảng cách (P1 / P2) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Re-Exec (`-O0`)** | **86.59%** | 53.05% | 37.20% | -33.54% / -49.39% |
+| **Re-Exec (`-O1`)** | **70.59%** | 39.22% | 35.29% | -31.37% / -35.30% |
+| **Re-Exec (`-O2`)** | **61.31%** | 31.39% | 22.63% | -29.92% / -38.68% |
+| **Re-Exec (`-O3`)** | **57.52%** | 24.78% | 17.70% | -32.74% / -39.82% |
+| **Re-Exec (`AVG`)** | **69.00%** *(no-RL: 63.75%)* | **38.45%** | **29.28%** | **-30.55% / -39.72%** |
 
----
-
-## 13. Đề Xuất Nghiên Cứu Mở Rộng
-
-* **Tích hợp Compiler Feedback Loop vào Pha 2:**
-  - Xây dựng cơ chế tự sửa sai nhiều vòng (Multi-turn Self-debugging): khi GCC báo lỗi kiểu con trỏ, compiler feedback nạp ngược lại prompt để mô hình sửa.
-* **Bộ Tiền Xử Lý AST Lexer:**
-  - Tích hợp module tách token ngữ pháp tự động trước khi chuyển qua GCC.
-* **Tự Động Sinh Mockup Header:**
-  - Kết hợp Clang Static Analyzer để tự động suy diễn struct cho các hàm C lớn.
+- Trên Real-world C, tập 880 mẫu đo **Readability (R2I 57.85)** tốt nhưng biên dịch tách lẻ đạt **15.91%** do thiếu header/struct của dự án gốc.
 
 ---
 
-## 14. Q&A - Cảm Ơn Thầy Cô & Các Bạn!
+## Slide 12: Phần 5 (2/2) — Giải Mã 5 Nguyên Nhân Khoảng Cách
 
-### Báo cáo Thực nghiệm Dịch ngược Nhị phân với SK²Decompile
-* **Tài liệu báo cáo chi tiết:** `BaoCao_ThucNghiem_SK2Decompile.pdf`
-* **Mã nguồn slide:** `Slide_BaoCao_SK2Decompile.html` & `Slide_BaoCao_SK2Decompile.md`
-* **Đơn vị:** Trường Đại học Công nghệ Thông tin (UIT) - ĐHQG-HCM
+1. **Lệch chuẩn đầu vào (Input Normalization Mismatch):** Notebook `sk2decompile-inference.ipynb` dùng cột thô `ida_pseudo` thay vì `ida_pseudo_norm`.
+2. **Lệch Prompt Template & rò rỉ BPE:** Prompt không khớp đặc tả huấn luyện chuẩn và `phase1_ir` còn ký tự `Ġ/Ċ` khi nạp vào Phase 2.
+3. **Phase 2 viết lại toàn hàm làm gãy AST:** Phá hỏng 142 mẫu biên dịch và 56 mẫu thực thi đúng của Phase 1.
+4. **Giới hạn ngữ cảnh & phần cứng:** `max_len = 4096` trên `2 × T4` gây cắt cụt các hàm dài ở `-O0/-O1`.
+5. **Biên dịch hàm tách lẻ (Real-world C):** Thiếu context đa file tạo 565 lỗi `type_or_symbol_error`.
 
-**Xin trân trọng cảm ơn sự chú ý theo dõi của Thầy Cô và các bạn!**  
-*(Sẵn sàng cho phần Hỏi & Đáp)*
+---
+
+## Slide 13: Phần 6 (1/2) — Kết Luận Chính Từ 3 Lần Thực Nghiệm
+
+- **Sửa lỗi pipeline cho kết quả thực chất:** Loại bỏ hoàn toàn tác động nhiễu của BPE token, lỗi driver test và zero-imputation R2I giúp phản ánh chính xác năng lực mô hình (`29.28%` P2 và `38.45%` P1 trên HumanEval-C; `-91` lỗi cú pháp P2 trên Real-world C).
+- **Phase 1 thực sự vững vàng về cấu trúc:** `sk2decompile-struct-6.7b` đạt tới **76.90% Re-comp** (đỉnh **82.30%** tại `-O3`), chứng tỏ mô hình Skeleton hoàn toàn đáp ứng vai trò tái cấu trúc mã tối ưu cao.
+- **Điểm nghẽn thực sự nằm ở khâu ghép Phase 2:** Cách sinh lại toàn bộ token tự do ở Phase 2 hiện tại gây thiệt hại lớn về tính đúng đắn (`-9.17%` Re-exec).
+
+---
+
+## Slide 14: Phần 6 (2/2) — Khuyến Nghị & Hướng Phát Triển
+
+- **1. Kiến trúc "Safe Skin" (Bảo toàn AST Phase 1):** Dùng Phase 2 như bộ gợi ý từ điển đổi tên định danh (`var_i → semantic_name`), thay thế có kiểm soát (chống dính từ khóa & shadowing `strlen`) ngay trên cây AST của Phase 1 để giữ vững **≥ 38.45% Re-exec**.
+- **2. Chuẩn hóa lại Inference Pipeline trên GPU:** Truyền đúng `ida_pseudo_norm`, khớp prompt chuẩn và giải mã sạch BPE giữa Phase 1 → Phase 2.
+- **3. Ứng dụng Malware & Obfuscation Analysis:** Dùng **Phase 1 Skeleton (82.30% Re-comp ở -O3)** làm bộ chuẩn hóa cấu trúc cho mã độc bị làm rối trước khi phân tích hành vi.
+
+> **Cảm ơn Thầy Cô và Các Bạn đã lắng nghe! — Hỏi & Đáp (Q&A)**
