@@ -107,24 +107,33 @@ Trong nghiên cứu Ablation của tác giả trên HumanEval-C, hướng dịch
 % ======================================================================
 \section{Kết quả từng lần EDA (Lần 1, Lần 2, Lần 3)}
 
-Thực nghiệm chạy trên Kaggle (\texttt{2$\times$NVIDIA T4} cho suy luận, \texttt{max\_len=4096}; CPU GCC cho đánh giá) trên hai tập: \textbf{880 mẫu Real-world C} (\texttt{sk2-evaluate-exe-r2i.ipynb}) và \textbf{567 mẫu HumanEval-C} (\texttt{sk2-humaneval-exe.ipynb}).
+Thực nghiệm chạy trên Kaggle (\texttt{2$\times$NVIDIA T4} cho suy luận với luồng 880 mẫu chạy cố định ngày \texttt{2026-11-20} trong \texttt{9230.655s}, \texttt{max\_model\_len=4096}; CPU GCC cho đánh giá) trên hai tập: \textbf{880 mẫu Real-world C} (\texttt{sk2-evaluate-exe-r2i.ipynb}) và \textbf{567 mẫu HumanEval-C} (\texttt{sk2-humaneval-exe.ipynb}).
 
 \subsection{EDA Lần 1 --- Tái lập cơ bản (Baseline)}
 \begin{itemize}
-    \item \textbf{Thiết kế \& Dữ liệu:} Chạy nguyên bản đầu ra từ cột \texttt{ida\_pseudo}; giữ nguyên rác BPE (\texttt{Ġ/Ċ}), không đổi lại tên hàm test driver ở HumanEval-C và tính R2I gộp cả các mẫu lỗi parse AST (\texttt{0.0}).
-    \item \textbf{Kết quả:} Real-world C đạt Re-compilation \textbf{15.45\%} (\texttt{O0: 22.07\%, O1: 8.29\%, O2: 13.00\%, O3: 17.84\%}), R2I P1/P2 bị kéo xuống \textbf{7.51 / 5.90}, Edit Similarity \textbf{29.42\%}, lỗi P1 (\texttt{136} syntax, \texttt{598} type), lỗi P2 (\texttt{183} syntax, \texttt{561} type), lan truyền \texttt{727} ca. HumanEval-C chỉ đạt \textbf{0.71\%} Re-comp và \textbf{0.71\%} Re-exec (4/567 mẫu), Edit Similarity \textbf{32.79\%}.
-    \item \textbf{Hiệu chỉnh sau Lần 1:} Xác định 4 lỗi pipeline đánh giá: rác BPE \texttt{Ġ/Ċ}, lệch tên hàm driver (\texttt{func0}), thiếu header chuẩn C, và gộp \texttt{0.0} vào mẫu số R2I.
+    \item \textbf{Thiết kế, Dữ liệu \& Mã nguồn khởi điểm:}
+    \begin{itemize}
+        \item \texttt{sk2decompile-inference.ipynb} (\texttt{2026-11-20}, không sửa ở Lần 2--3): \texttt{Cell 7 [4]} (\texttt{run\_phase1.py}) đọc cột thô \texttt{ida\_pseudo} với prompt \texttt{\# This is the assembly/pseudo code:\textbackslash n...\textbackslash n\# What is the source code?\textbackslash n} (17 prompt cắt $>$2048 token) và ghi \texttt{phase1\_ir} còn nguyên \texttt{Ġ/Ċ/ĉ}; \texttt{Cell 11 [6]} (\texttt{run\_phase2.py}) đọc thẳng \texttt{phase1\_ir} chứa BPE với prompt \texttt{\# This is the intermediate representation:\textbackslash n...\textbackslash n\# Rename identifiers to make it readable:\textbackslash n}.
+        \item \texttt{sk2-evaluate-exe-r2i.ipynb} (\texttt{2026-11-21}, CPU \texttt{330.20s}): \texttt{Cell 4 [2]} chỉ có 9 header cơ bản + thay \texttt{Ġ/Ċ/ĉ} + \texttt{gcc -O0 -c} nghiêm ngặt; \texttt{Cell 6 [3]} dùng \texttt{gcc -fsyntax-only}; \texttt{Cell 12 [6]} dùng \texttt{clean\_code} đơn giản; \texttt{Cell 14 [7]} (\texttt{run.py}) tính trung bình R2I bằng \texttt{float(sub.mean())} gộp cả mẫu lỗi parse AST (\texttt{0.0}).
+        \item \texttt{sk2-humaneval-exe.ipynb} (\texttt{2026-11-21}, \texttt{2608.39s} trên \texttt{2$\times$T4}): \texttt{Cells 1--8} chạy P1 (\texttt{ida\_pseudo\_norm}, \texttt{MAX\_MODEL\_LEN=8192}, \texttt{MAX\_NEW\_TOKENS=1536}) và P2 (có giải mã BPE đầu ra P2); \texttt{Cell 10 [7]} dùng \texttt{extract\_c\_code} cơ bản + \texttt{header.split()[-1]} + \texttt{gcc -O0} $\to$ lỗi hàng loạt chuỗi dính (\texttt{intlonglongfunc0}, \texttt{return1;}, \texttt{constchar*str}, \texttt{::char**\_split\_parentheses}).
+    \end{itemize}
+    \item \textbf{Kết quả:} Real-world C đạt Re-compilation \textbf{15.45\%} (\texttt{O0: 22.07\%, O1: 8.29\%, O2: 13.00\%, O3: 17.84\%}), R2I P1/P2 bị kéo xuống \textbf{7.51 / 5.90}, Edit Similarity \textbf{29.42\%}, lỗi P1 (\texttt{136} syntax, \texttt{598} type), lỗi P2 (\texttt{183} syntax, \texttt{561} type), lan truyền \texttt{727} ca (P2 sửa 7 ca). HumanEval-C chỉ đạt \textbf{0.71\%} Re-comp và \textbf{0.71\%} Re-exec (4/567 mẫu), Edit Similarity \textbf{32.79\%}.
+    \item \textbf{Hiệu chỉnh sau Lần 1:} Xác định 4 lỗi pipeline đánh giá: rác BPE \texttt{Ġ/Ċ} và dính token, lệch tên hàm driver (\texttt{func0}), thiếu header chuẩn C, và gộp \texttt{0.0} vào mẫu số R2I.
 \end{itemize}
 
 \subsection{EDA Lần 2 --- Khắc phục R2I \& Sanitizer v1 (Thoái lui Regex)}
 \begin{itemize}
-    \item \textbf{Thiết kế \& Dữ liệu:} Lọc \texttt{sub[sub > 0].mean()} cho R2I; thêm \texttt{sanitize\_c\_code} gỡ BPE và khôi phục tên hàm driver trên HumanEval-C; thêm regex tách từ khóa C dính liền trên tập 880 mẫu.
+    \item \textbf{Thiết kế, Dữ liệu \& Sửa đổi Lần 1 $\to$ Lần 2:}
+    \begin{itemize}
+        \item \texttt{sk2-evaluate-exe-r2i.ipynb} (\texttt{2026-11-22}, CPU \texttt{338.90s}): \texttt{Cell 4 [2]} bọc \texttt{sanitize\_c\_code()} v1 vào \texttt{extract\_c\_code()} kèm vòng lặp regex tách từ khóa dính; \texttt{Cell 6 [3]} vá lỗi \texttt{FileNotFoundError: /kaggle/tmp/sk2\_full\_eval.jsonl} bằng \texttt{glob.glob} tìm \texttt{sk2\_recovered\_code\_c.jsonl} + \texttt{os.makedirs("/kaggle/tmp", exist\_ok=True)}; \texttt{Cell 12 [6]} chèn cùng vòng regex vào \texttt{clean\_code()}; \texttt{Cell 14 [7]} vá \texttt{run.py} đổi \texttt{float(sub.mean())} sang \texttt{sub[sub > 0].mean()}.
+        \item \texttt{sk2-humaneval-exe.ipynb} (chỉ chạy lại \texttt{Cell 10 [7]} trên CPU từ \texttt{.jsonl} cũ): bổ sung 10 header (\texttt{STD\_HEADERS}), thêm \texttt{sanitize\_c\_code} v1, regex đổi tên định danh cuối trước \texttt{(} về \texttt{func0}, và thêm \texttt{-std=gnu99 -Wno-incompatible-pointer-types -Wno-int-conversion -lm}.
+    \end{itemize}
     \item \textbf{Kết quả:} HumanEval-C nhảy vọt lên \textbf{52.73\%} Re-comp và \textbf{27.51\%} Re-exec (\texttt{O0: 40.24\%, O1: 29.41\%, O2: 21.17\%, O3: 14.16\%}), Edit Sim \textbf{34.99\%}. Trên 880 mẫu thực tế, R2I phục hồi đúng bản chất lên \textbf{79.38 / 54.56}, nhưng Re-comp \textbf{tụt xuống 11.59\%} và lỗi cú pháp Phase 2 tăng vọt từ 183 lên \textbf{270} ca.
-    \item \textbf{Hiệu chỉnh sau Lần 2:} Phát hiện vòng lặp regex \texttt{\textbackslash b(kw)([a-zA-Z0-9\_])} cắt hỏng định danh hợp lệ (\texttt{int32\_t $\to$ int 32\_t}, \texttt{internal $\to$ int ernal}, \texttt{charset $\to$ char set}). Chuẩn bị Lần 3: xóa regex phá hoại, bổ sung typedef IDA/MySQL và \texttt{Type-Stubbing}, sửa \textit{param shadowing} / \textit{brace balancing}, và chạy Ablation P1 vs P2.
+    \item \textbf{Hiệu chỉnh sau Lần 2:} Phát hiện vòng lặp regex \texttt{\textbackslash b(kw)([a-zA-Z0-9\_])} cắt hỏng định danh hợp lệ (\texttt{int32\_t $\to$ int 32\_t}, \texttt{internal $\to$ int ernal}, \texttt{charset $\to$ char set}, \texttt{return\_val $\to$ return \_val}). Chuẩn bị Lần 3: xóa regex phá hoại, bổ sung typedef IDA/MySQL và \texttt{Type-Stubbing}, sửa \textit{parameter shadowing} (biến cục bộ trùng tên tham số, ví dụ \texttt{HumanEval-C-7}) / \textit{brace balancing}, và chạy Ablation P1 vs P2.
 \end{itemize}
 
 \subsection{EDA Lần 3 --- Safe Sanitizer v2, Type-Stubbing \& Ablation Phase 1 vs Phase 2}
-Lần 3 loại bỏ hoàn toàn regex phá định danh, bổ sung \texttt{STD\_HEADERS} (\texttt{uchar, uint, ulong, my\_bool, \_BYTE, \_WORD, \_DWORD, \_QWORD}) kèm \texttt{GCC\_COMPAT\_FLAGS} và suy diễn kiểu (\texttt{generate\_type\_stubs}) trên Real-world C; đồng thời chạy lại GPU Phase 2 (9m08s) với \texttt{fix\_param\_shadowing}, \texttt{balance\_braces} và đánh giá song song Phase 1 IR vs Phase 2 trên 567 mẫu HumanEval-C.
+Thực hiện theo \textbf{Lộ trình 1 (CPU-only)} cho \texttt{sk2-evaluate-exe-r2i.ipynb} (\texttt{2026-11-29}, \texttt{Run All} \texttt{381.15s}): \texttt{Cell 4 [2]} xóa hoàn toàn vòng lặp regex cắt từ khóa (chỉ giữ 5 quy tắc an toàn), mở rộng \texttt{STD\_HEADERS} (\texttt{uchar, uint, ulong, my\_bool, \_BYTE, \_WORD, \_DWORD, \_QWORD}), lọc chuỗi đường dẫn file khỏi \texttt{func\_dep} và bật \texttt{gcc\_flags}; \texttt{Cell 6 [3]} đồng bộ \texttt{GCC\_COMPAT\_FLAGS} + \texttt{func\_dep}, nạp \texttt{inf\_type.py} và thêm \texttt{generate\_type\_stubs()} xuất \texttt{re\_comp\_type\_stubbed}; \texttt{Cell 12 [6]} xóa regex cắt từ khóa trong \texttt{clean\_code()} và đồng bộ \texttt{STD\_HEADERS}, giữ nguyên các cell \texttt{2, 8, 10, 14, 15, 17}. Trên \texttt{sk2-humaneval-exe.ipynb} (\texttt{2026-11-29}, chạy full \texttt{2621.97s}, Phase 2 chạy \texttt{9m08s} với \texttt{0} ca cắt cụt): sửa \texttt{Cell 10 [7]} tự tìm cả hai pha qua \texttt{glob.glob}, nâng cấp \texttt{sanitize\_c\_code} v2 (\texttt{C\_KEYWORDS} + \texttt{SAFE\_PREFIX\_PATTERN}), thêm \texttt{fix\_param\_shadowing()} (\texttt{\textless var\textgreater\_local}), \texttt{balance\_braces()}, và đánh giá song song Phase 1 IR vs Phase 2 qua \texttt{evaluate\_code\_variant} với phân loại lỗi 8 lớp.
 
 \begin{table}[htbp]
 \centering
@@ -187,6 +196,28 @@ HumanEval-C: Edit Sim (\%) & 32.79 & 34.99 & \textbf{35.04} & 32.50 (P1) \\
 \end{tabular}
 \end{table}
 
+\begin{table}[htbp]
+\centering
+\caption{Ma trận lịch sử sửa đổi mã nguồn qua 3 lần chạy EDA (File $\times$ Cell)}
+\label{tab:changelog-matrix}
+\footnotesize
+\begin{tabularx}{\textwidth}{p{3.6cm}XXX}
+\toprule
+\textbf{Notebook \& Cell} & \textbf{EDA Lần 1 (2026-11-21)} & \textbf{EDA Lần 2 (2026-11-22)} & \textbf{EDA Lần 3 (2026-11-29)} \\
+\midrule
+\texttt{sk2decompile-inference.ipynb} (\texttt{Cell 7 [4], 11 [6]}) & Chạy gốc \texttt{2026-11-20} (\texttt{9230.655s}); đọc \texttt{ida\_pseudo}; 17 prompt cắt $>$2048; giữ BPE ở P1 \& P2. & Không sửa / Không chạy lại. & Không sửa / Không chạy lại (Lộ trình 1 CPU-only). \\
+\midrule
+\texttt{sk2-evaluate-exe-r2i.ipynb} (\texttt{Cell 4 [2]}) & 9 header + thay \texttt{Ġ/Ċ/ĉ} + \texttt{gcc -O0 -c}. & Thêm \texttt{sanitize\_c\_code} v1 + regex cắt từ khóa. & Xóa regex cắt từ khóa; mở rộng \texttt{STD\_HEADERS}; lọc \texttt{func\_dep}; bật \texttt{gcc\_flags}. \\
+\midrule
+\texttt{sk2-evaluate-exe-r2i.ipynb} (\texttt{Cell 6 [3]}) & \texttt{gcc -fsyntax-only}; hardcoded \texttt{/kaggle/tmp}. & Vá \texttt{FileNotFoundError} bằng \texttt{glob.glob} + \texttt{os.makedirs}. & Đồng bộ \texttt{GCC\_COMPAT\_FLAGS} + \texttt{func\_dep}; nạp \texttt{inf\_type.py}; \texttt{generate\_type\_stubs()} (+4 ca). \\
+\midrule
+\texttt{sk2-evaluate-exe-r2i.ipynb} (\texttt{Cell 12 [6], 14 [7]}) & \texttt{clean\_code} đơn giản; \texttt{run.py} tính \texttt{mean()} gộp \texttt{0.0}. & \texttt{Cell 12}: chèn regex; \texttt{Cell 14}: lọc \texttt{sub > 0}. & \texttt{Cell 12}: xóa regex, đồng bộ \texttt{STD\_HEADERS} \& \texttt{func\_dep}; \texttt{Cell 14} \& \texttt{2,8,10,15,17} chạy lại (\texttt{381.15s}). \\
+\midrule
+\texttt{sk2-humaneval-exe.ipynb} (\texttt{Cells 1--8, 10 [7]}) & Chạy full (\texttt{2608.39s}); \texttt{Cell 10} dùng \texttt{header.split()[-1]} $\to$ 0.71\%. & Chỉ chạy lại \texttt{Cell 10} (CPU): 10 header, \texttt{sanitize} v1, \texttt{-std=gnu99 -lm}. & Chạy full (\texttt{2621.97s}, P2 \texttt{9m08s}); \texttt{Cell 10}: \texttt{glob.glob} P1+P2, \texttt{sanitize} v2, \texttt{fix\_param\_shadowing}, \texttt{balance\_braces}, Ablation. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 % ======================================================================
 % PHẦN 5
 % ======================================================================
@@ -194,7 +225,7 @@ HumanEval-C: Edit Sim (\%) & 32.79 & 34.99 & \textbf{35.04} & 32.50 (P1) \\
 Khoảng cách trên HumanEval-C giữa thực nghiệm Lần 3 (\textbf{38.45\%} ở Phase 1 và \textbf{29.28\%} ở Phase 2) với bài báo gốc (\textbf{69.00\%} RL / \textbf{63.75\%} no-RL) xuất phát từ 5 nguyên nhân đã kiểm chứng trực tiếp trong mã nguồn notebook:
 \begin{enumerate}
     \item \textbf{Lệch chuẩn đầu vào:} Suy luận dùng cột mã giả thô \texttt{ida\_pseudo} thay vì \texttt{ida\_pseudo\_norm}.
-    \item \textbf{Lệch Prompt \& rò rỉ BPE:} Prompt khác định dạng chuẩn và \texttt{phase1\_ir} còn chứa ký tự \texttt{Ġ/Ċ} khi đưa vào Pha 2.
+    \item \textbf{Lệch Prompt \& rò rỉ BPE:} Notebook \texttt{sk2decompile-inference.ipynb} dùng prompt \texttt{\# This is the assembly/pseudo code:\textbackslash n...\textbackslash n\# What is the source code?\textbackslash n} (\texttt{Cell 7}) và \texttt{\# This is the intermediate representation:\textbackslash n...\textbackslash n\# Rename identifiers to make it readable:\textbackslash n} (\texttt{Cell 11}), nhưng vẫn truyền \texttt{phase1\_ir} chứa ký tự BPE \texttt{Ġ/Ċ/ĉ} sang Pha 2 trên tập 880 mẫu; ngay cả trên HumanEval-C khi Pha 1 đã dùng \texttt{ida\_pseudo\_norm}, Pha 2 vẫn làm gãy 142 ca compile và 56 ca thực thi.
     \item \textbf{Suy thoái cấu trúc do Pha 2 tự do:} Pha 2 phá hỏng 142 mẫu biên dịch và 56 mẫu thực thi đúng của Pha 1.
     \item \textbf{Giới hạn ngữ cảnh:} \texttt{max\_len = 4096} trên 2$\times$T4 làm cắt cụt các hàm dài ở \texttt{-O0/-O1}.
     \item \textbf{Thiếu ngữ cảnh đa file trên Real-world C:} Biên dịch độc lập từng hàm thiếu header dự án gây ra 565 lỗi \texttt{type\_or\_symbol\_error}.

@@ -15,6 +15,9 @@
    - [3.2. EDA Lần 2 — Khắc Phục R2I & Sanitizer v1 (Phát Hiện Thoái Lui Regex)](#32-eda-lần-2--khắc-phục-r2i--sanitizer-v1-phát-hiện-thoái-lui-regex)
    - [3.3. EDA Lần 3 — Safe Sanitizer v2, Type-Stubbing & Ablation Phase 1 vs Phase 2](#33-eda-lần-3--safe-sanitizer-v2-type-stubbing--ablation-phase-1-vs-phase-2)
 4. [So Sánh 3 Lần Chạy EDA](#4-so-sánh-3-lần-chạy-eda)
+   - [4.1. Tổng Hợp Tiến Hóa Trên Tập 880 Mẫu Real-World C](#41-tổng-hợp-tiến-hóa-trên-tập-880-mẫu-real-world-c)
+   - [4.2. Tổng Hợp Tiến Hóa Trên Tập 567 Mẫu HumanEval-C](#42-tổng-hợp-tiến-hóa-trên-tập-567-mẫu-humaneval-c)
+   - [4.3. Ma Trận Lịch Sử Sửa Đổi Mã Nguồn Qua 3 Lần Chạy (File × Cell)](#43-ma-trận-lịch-sử-sửa-đổi-mã-nguồn-qua-3-lần-chạy-file--cell)
 5. [So Sánh Với Bài Báo Gốc](#5-so-sánh-với-bài-báo-gốc)
 6. [Kết Luận & Hướng Phát Triển](#6-kết-luận--hướng-phát-triển)
 
@@ -93,17 +96,25 @@ Bài báo đánh giá SK²Decompile trên các bộ benchmark chuẩn và tập 
 
 ## 3. Kết Quả Từng Lần EDA (Lần 1, Lần 2, Lần 3)
 
-Trong toàn bộ 3 lần EDA, các notebook được chạy trên hạ tầng Kaggle với nguồn sinh suy luận cố định (ngoại trừ việc chạy lại Phase 2 cho HumanEval-C trên GPU ở Lần 3 sau khi sửa tên hàm & prompt):
-- **Tập 1 — Real-world C (880 mẫu):** 220 hàm thực tế (nhiều hàm trích từ mã nguồn hệ thống như MySQL/MariaDB/C-libraries) × 4 mức tối ưu `O0, O1, O2, O3`, suy luận qua [sk2decompile-inference.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2decompile-inference.ipynb) (`max_len = 4096`) và đánh giá bởi [sk2-evaluate-exe-r2i.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-evaluate-exe-r2i.ipynb).
+Trong toàn bộ 3 lần EDA, luồng suy luận cho tập 880 mẫu Real-world C được giữ nguyên từ lần chạy GPU duy nhất ngày `2026-11-20` (`9230.655s` trên `2 × NVIDIA T4`), trong khi các notebook đánh giá (`CPU`) và đánh giá HumanEval-C (`GPU`/`CPU`) được nâng cấp qua từng vòng lặp:
+- **Tập 1 — Real-world C (880 mẫu):** 220 hàm thực tế (nhiều hàm trích từ mã nguồn hệ thống như MySQL/MariaDB/C-libraries) × 4 mức tối ưu `O0, O1, O2, O3`, suy luận 1 lần qua [sk2decompile-inference.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2decompile-inference.ipynb) (`max_model_len = 4096`, `max_prompt_tokens = 2048`, `max_tokens = 2048`) và đánh giá lặp lại qua 3 phiên bản của [sk2-evaluate-exe-r2i.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-evaluate-exe-r2i.ipynb) (`Accelerator: None`).
 - **Tập 2 — HumanEval-C (567 mẫu):** Toàn bộ hàm HumanEval-C ở 4 mức tối ưu `O0–O3`, suy luận & chấm unit-test bởi [sk2-humaneval-exe.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-humaneval-exe.ipynb).
+
+> **Lưu ý đánh số Cell:** Trong toàn bộ mục này, mỗi cell được ghi dưới dạng `Cell X (Code [Y])`, trong đó `X` là thứ tự cell trong cấu trúc notebook và `[Y]` là `execution_count` khi chạy trên Kaggle.
 
 ---
 
 ### 3.1. EDA Lần 1 — Tái Lập Cơ Bản (Baseline)
 
-#### Quy trình thiết kế thực nghiệm & Dữ liệu
-- Chạy nguyên bản chuỗi suy luận từ mã giả thô `ida_pseudo` (880 mẫu Real-world C) và HumanEval-C (567 mẫu) với các notebook ban đầu.
-- Giữ nguyên đầu ra token BPE thô từ tokenizer (`Ġ`, `Ċ`), không khôi phục tên hàm cho unit-test driver trên HumanEval-C, và tính R2I bằng công thức trung bình trực tiếp trên mảng chứa cả các giá trị `0.0` (khi hàm không tạo được AST hợp lệ cho `pycparser`).
+#### Quy trình thiết kế thực nghiệm, Dữ liệu & Trạng thái mã nguồn khởi điểm
+- **Suy luận Real-world C — [sk2decompile-inference.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2decompile-inference.ipynb) (chạy ngày `2026-11-20`, `9230.655s`, không sửa đổi ở Lần 2 & 3):**
+  - `Cell 7 (Code [4])` (`run_phase1.py`): đọc trực tiếp trường mã giả thô `s.get("ida_pseudo")`, dựng prompt `# This is the assembly/pseudo code:\n...\n# What is the source code?\n` (`17` prompt bị cắt ngắn do vượt `2048` token), ghi kết quả Phase 1 chưa giải mã token BPE (`Ġ`/`Ċ`/`ĉ`) vào `phase1_ir`.
+  - `Cell 11 (Code [6])` (`run_phase2.py`): đọc thẳng `phase1_ir` còn nguyên ký tự BPE, dựng prompt `# This is the intermediate representation:\n...\n# Rename identifiers to make it readable:\n`, ghi đầu ra cuối còn sót BPE vào `recovered_code`.
+- **Đánh giá Real-world C — [sk2-evaluate-exe-r2i.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-evaluate-exe-r2i.ipynb) (chạy ngày `2026-11-21`, `330.20s`):**
+  - Cố định đường dẫn `INPUT_JSONL`; `Cell 4 (Code [2])` chỉ dùng 9 header C cơ bản, `extract_c_code` chỉ thay thế đơn giản `Ġ`/`Ċ`/`ĉ` mà chưa xử lý token dính và gọi `gcc -O0 -c` nghiêm ngặt; `Cell 6 (Code [3])` kiểm tra cú pháp bằng `gcc -fsyntax-only`; `Cell 12 (Code [6])` có `clean_code` chỉ thay `Ġ`/`Ċ`/`ĉ`; `Cell 14 (Code [7])` trong `run.py` tính trung bình R2I bằng `float(sub.mean())` (gộp cả giá trị `0.0` khi hàm không parse được AST bởi `pycparser`).
+- **Suy luận & đánh giá HumanEval-C — [sk2-humaneval-exe.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-humaneval-exe.ipynb) (chạy ngày `2026-11-21`, `2608.39s` trên `2 × T4`):**
+  - Các cell `1–8` chạy Phase 1 (`run_phase1.py` đọc `ida_pseudo_norm` với prompt `# This is the assembly code:\n...`, `MAX_MODEL_LEN=8192`, `MAX_NEW_TOKENS=1536`) và Phase 2 (`run_phase2.py` với prompt `# This is the normalized code:\n...`, có giải mã `Ġ/Ċ/ĉ` ở đầu ra Phase 2).
+  - `Cell 10 (Code [7])` dùng `extract_c_code` cơ bản, đổi tên hàm định nghĩa bằng `header.split()[-1]` và gọi `gcc -O0` nghiêm ngặt → lỗi hàng loạt chuỗi dính token (`intlonglongfunc0`, `return1;`, `constchar*str`, `::char**_split_parentheses`).
 
 #### Kết quả EDA Lần 1
 - **Tập 880 mẫu Real-world C:**
@@ -127,9 +138,14 @@ Qua kiểm tra trực tiếp dữ liệu log ở Lần 1, 4 lỗi hạ tầng đ
 
 ### 3.2. EDA Lần 2 — Khắc Phục R2I & Sanitizer v1 (Phát Hiện Thoái Lui Regex)
 
-#### Quy trình thiết kế thực nghiệm & Dữ liệu
-- Trên **567 mẫu HumanEval-C**: Viết hàm làm sạch `sanitize_c_code` (gỡ `Ġ`/`Ċ`, loại bỏ markdown fence) và bổ sung bước tự động ép đổi tên hàm định nghĩa đầu tiên về đúng tên hàm test trong driver (`func0`).
-- Trên **880 mẫu Real-world C**: Áp dụng cơ chế lọc chỉ tính trung bình R2I trên nhóm mẫu hợp lệ (`sub[sub > 0].mean()`) và thêm quy tắc regex hậu xử lý nhằm tách các từ khóa C dính liền token sau khi giải mã BPE.
+#### Quy trình thiết kế thực nghiệm, Dữ liệu & Nhật ký chỉnh sửa kỹ thuật (Lần 1 → Lần 2)
+- **Trên [sk2-evaluate-exe-r2i.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-evaluate-exe-r2i.ipynb) (chạy ngày `2026-11-22`, CPU `338.90s` — chỉnh sửa 3 cell chính + xử lý lỗi đường dẫn):**
+  - `Cell 4 (Code [2])`: bọc thêm hàm `sanitize_c_code()` v1 vào trong `extract_c_code()` để sửa các chuỗi dính đặc trưng (`intlonglong`, `intlong`, `return1;`, `return0;`, `::char**`) và **chèn vòng lặp regex hậu xử lý** `for kw in ['int','float','double','char','void','unsigned','long','struct','return']: re.sub(rf'\b({kw})([a-zA-Z0-9_])', r'\1 \2', code)`.
+  - **Khắc phục lỗi vận hành `FileNotFoundError: /kaggle/tmp/sk2_full_eval.jsonl` ở `Cell 6 (Code [3])`:** Do phiên Kaggle khởi động lại xóa sạch `/kaggle/tmp` hoặc lệch đường dẫn thư mục input dataset, đã bổ sung tự động dò tìm file qua `glob.glob("/kaggle/input/**/sk2_recovered_code_c.jsonl", recursive=True)` kèm `os.makedirs("/kaggle/tmp", exist_ok=True)`.
+  - `Cell 12 (Code [6])`: chèn cùng vòng lặp regex `keywords` vào hàm `clean_code()` trước khi ghi file `.c`/`.h` phục vụ đánh giá R2I.
+  - `Cell 14 (Code [7])` (vá trực tiếp script `/kaggle/working/evaluation/metrics/R2I/run.py`): đổi `float(sub.mean())` thành `valid_sub = sub[sub > 0]; scores[d] = float(valid_sub.mean())` để loại trừ hoàn toàn các giá trị `0.0` do lỗi parse AST khỏi mẫu số trung bình.
+- **Trên [sk2-humaneval-exe.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-humaneval-exe.ipynb) (chạy lại `Cell 10 (Code [7])` trên CPU với file `.jsonl` có sẵn từ Lần 1):**
+  - Chỉ sửa duy nhất `Cell 10 (Code [7])`: mở rộng `STD_HEADERS` lên 10 header chuẩn C (bổ sung `<assert.h>`), triển khai `sanitize_c_code(code, target_func_name)` v1 (gỡ `::`, tách `return0`/`return1`/`elseif`/`intlonglong`/`longlong`/`constchar` và `\b(int|float|double|char|void|short|bool)(?=[A-Za-z_])`), dùng regex đổi tên định danh cuối cùng đứng trước dấu `(` về đúng tên hàm test trong driver (`func0`), và thêm cờ GCC `-std=gnu99 -Wno-incompatible-pointer-types -Wno-int-conversion` kèm `-lm`.
 
 #### Kết quả EDA Lần 2
 - **Tập 880 mẫu Real-world C:**
@@ -147,21 +163,21 @@ Qua kiểm tra trực tiếp dữ liệu log ở Lần 1, 4 lỗi hạ tầng đ
 - **Những lỗ hổng còn lại ở Lần 2 cần sửa tiếp cho Lần 3:**
   1. Cần xóa bỏ hoàn toàn vòng lặp regex phá hoại nói trên, chỉ giữ sửa lỗi BPE an toàn và ghép lại từ khóa bị BPE xé rách có kiểm chứng.
   2. Trên Real-world C, nhiều hàm dùng kiểu dữ liệu đặc thù IDA/Hex-Rays/MySQL (`_BYTE`, `_WORD`, `_DWORD`, `_QWORD`, `uchar`, `uint`, `ulong`, `my_bool`) hoặc thiếu khai báo struct/macro dự án nên chết ở lỗi `unknown type name` (508 mẫu ở P2). Cần bổ sung `STD_HEADERS` + cờ tương thích GCC (`-Wno-implicit-function-declaration`, `-Wno-int-conversion`...) và thử nghiệm **Type-Stubbing** (suy diễn kiểu từ `inf_type.py`).
-  3. Trên HumanEval-C, còn nhiều lỗi do **tham số trùng tên hàm** (`int func0(int func0)` khi đổi tên hàm), **thiếu dấu ngoặc nhọn `{}`** khi kết thúc suy luận, và đặc biệt chưa đo **tác động thực sự của Phase 2 lên tính đúng đắn** (so sánh trực tiếp Phase 1 IR vs Phase 2 Output).
+  3. Trên HumanEval-C, còn nhiều lỗi do **biến cục bộ khai báo trùng tên với tham số đầu vào** (*parameter shadowing*, ví dụ ở `HumanEval-C-7`), **thiếu dấu ngoặc nhọn `{}`** khi sinh mã bị cắt cụt ở cuối hàm, và đặc biệt chưa đo **tác động thực sự của Phase 2 lên tính đúng đắn** (so sánh trực tiếp Phase 1 IR vs Phase 2 Output).
 
 ---
 
 ### 3.3. EDA Lần 3 — Safe Sanitizer v2, Type-Stubbing & Ablation Phase 1 vs Phase 2
 
-#### Quy trình thiết kế thực nghiệm & Dữ liệu
-Lần chạy 3 giữ nguyên tập dữ liệu kiểm thử (880 Real-world C & 567 HumanEval-C) và thực hiện 4 nâng cấp kỹ thuật trọng tâm:
-1. **Trên [sk2-evaluate-exe-r2i.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-evaluate-exe-r2i.ipynb) (CPU, Real-world C — 880 mẫu):**
-   - Loại bỏ hoàn toàn regex phá định danh; làm sạch token BPE (`Ġ`/`Ċ`) an toàn ở cả Phase 1 và Phase 2.
-   - Bổ sung typedef chuẩn và macro IDA/MySQL vào `STD_HEADERS` (`uchar`, `uint`, `ulong`, `my_bool`, `_BYTE`, `_WORD`, `_DWORD`, `_QWORD`, `bool`) kèm `GCC_COMPAT_FLAGS`.
-   - Thêm cột đánh giá song song **`re_comp_type_stubbed`** bằng hàm `generate_type_stubs` (khai thác `inf_type.py` để chèn forward-declaration / struct stub cho các kiểu thiếu khai báo).
-2. **Trên [sk2-humaneval-exe.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-humaneval-exe.ipynb) (Kaggle GPU + CPU, HumanEval-C — 567 mẫu):**
-   - Chạy lại Phase 2 trên GPU (9 phút 08 giây) và cập nhật `sanitize_c_code` v2 với `SAFE_PREFIX_PATTERN`, hàm `fix_param_shadowing` (tránh đổi nhầm tên tham số trùng `func0`), và `balance_braces` (cân bằng dấu `{}` bị cắt cụt).
-   - **Thực hiện thí nghiệm Ablation toàn diện Phase 1 IR vs Phase 2 Output** trên cùng 567 mẫu và phân loại chi tiết ma trận dịch chuyển trạng thái (*transition matrix*: mẫu nào được Phase 2 sửa đúng, mẫu nào bị Phase 2 phá hỏng).
+#### Quy trình thiết kế thực nghiệm, Dữ liệu & Nhật ký chỉnh sửa kỹ thuật (Lần 2 → Lần 3)
+Lần chạy 3 giữ nguyên bộ dữ liệu kiểm thử (880 Real-world C & 567 HumanEval-C) và thực hiện nâng cấp mã nguồn có kiểm chứng theo **Lộ trình 1 (CPU-only)** cho Real-world C kết hợp chạy lại toàn phần cho HumanEval-C:
+1. **Trên [sk2-evaluate-exe-r2i.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-evaluate-exe-r2i.ipynb) (chạy lại toàn bộ qua `Run All` ngày `2026-11-29`, CPU `381.15s` — chỉnh sửa 3 cell chính, giữ nguyên `Cells 2, 8, 10, 14, 15, 17`):**
+   - `Cell 4 (Code [2])` (`010282c2`): **xóa bỏ hoàn toàn vòng lặp regex cắt từ khóa** trong `sanitize_c_code` (chỉ giữ lại 5 quy tắc ghép chính xác: `intlonglong`, `intlong`, `return1;`, `return0;`, `::char**`); mở rộng `STD_HEADERS` với nhóm typedef IDA/MySQL (`uchar`, `ushort`, `uint`, `ulong`, `ullong`, `llong`, `my_bool`, `_BYTE`, `_WORD`, `_DWORD`, `_QWORD`); lọc bỏ các chuỗi đường dẫn tệp (`.c`, `.h`, `/` trên một dòng) ra khỏi `func_dep`; cấu hình `gcc_flags = ["-O0", "-std=gnu99", "-Wno-incompatible-pointer-types", "-Wno-int-conversion", "-Wno-implicit-function-declaration", "-Wno-implicit-int"]`.
+   - `Cell 6 (Code [3])` (`780de72a`): đồng bộ `GCC_COMPAT_FLAGS` và bộ lọc `func_dep`; nạp `LLM4Decompile/sk2decompile/Preprocess/inf_type.py`; bổ sung hàm `generate_type_stubs()` (tạo stub chung `type_1..20`, `type1..20`, `TYPE_1..20__` kèm nhận diện regex `struct <name>`, `*_t` và định danh toàn chữ hoa); tính song song cột **`re_comp_type_stubbed`** và ghi nhận trường `rescued_by_type_stubbing` / `stub_rescued` vào file thống kê lỗi.
+   - `Cell 12 (Code [6])` (`20558d63`): xóa vòng lặp regex cắt từ khóa trong `clean_code()`, đồng bộ `STD_HEADERS` và bộ lọc `func_dep` trước bước chấm R2I.
+2. **Trên [sk2-humaneval-exe.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-humaneval-exe.ipynb) (chạy lại toàn bộ notebook ngày `2026-11-29`, `2621.97s` trên `2 × T4`, Phase 2 chạy `9m08s` với `0` mẫu cắt cụt — chỉnh sửa `Cell 10 (Code [7])`):**
+   - `Cell 10 (Code [7])` (`fe86b7ed`): tự động dò tìm cả `sk2_humaneval_recovered.jsonl` và `he_phase1.jsonl` qua `glob.glob` (ghép cặp theo `(index, opt)`); đồng bộ `STD_HEADERS` (`uchar.._QWORD`) và `GCC_FLAGS` (`-Wno-implicit-function-declaration -Wno-implicit-int`); nâng cấp `sanitize_c_code` v2 (xử lý `return-1`, `return(`, `unsignedlonglong/long/int/char`, danh sách `C_KEYWORDS` sắp xếp giảm dần theo độ dài và bảo vệ bằng `SAFE_PREFIX_PATTERN`); bổ sung `fix_param_shadowing()` (đổi tên biến cục bộ trùng tham số thành `<var>_local`) và `balance_braces()` (cân bằng dấu `{}`).
+   - Chạy **thí nghiệm Ablation song song Phase 1 IR vs Phase 2 Output** thông qua `evaluate_code_variant` cùng hệ phân loại lỗi 8 lớp (bắt tín hiệu `signal.SIGSEGV`, `signal.SIGABRT`), xuất bảng đối chiếu [sk2_humaneval_p1_vs_p2.csv](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/run-result/sk2-humaneval/sk2_humaneval_p1_vs_p2.csv) và [sk2_humaneval_error_analysis.json](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/run-result/sk2-humaneval/sk2_humaneval_error_analysis.json).
 
 #### Kết quả EDA Lần 3 — Tập 1: 880 Mẫu Real-world C
 Trích từ [sk2_metrics_summary.csv](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/run-result/sk2-eval-r2i/sk2_metrics_summary.csv) và [sk2_error_classification.json](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/run-result/sk2-eval-r2i/sk2_error_classification.json):
@@ -253,6 +269,18 @@ Trích từ [sk2_humaneval_metrics.csv](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile
 1. Trên **HumanEval-C**, chỉ bằng sửa lỗi pipeline đánh giá & hậu xử lý (không đụng tới trọng số mô hình), Re-executability nhảy từ **0.71% (Lần 1) → 27.51% (Lần 2) → 29.28% (Lần 3)** (tăng **+28.57 điểm %**, gấp 41 lần), riêng Phase 1 IR đạt **38.45%**. Ở Lần 3, dù `O0` giảm nhẹ từ `40.24% → 37.20%` do sinh lại dữ liệu Phase 2 mới trên GPU (mang tính xác suất khi sinh token), cả 3 mức tối ưu khó hơn (`O1: 35.29%`, `O2: 22.63%`, `O3: 17.70%`) đều tăng rõ rệt so với Lần 2.
 2. Trên **880 mẫu Real-world C**, Lần 2 phát hiện sai lầm nghiêm trọng của regex hậu xử lý thô bạo (`11.59%`), Lần 3 đã xử lý triệt để điểm nghẽn cú pháp (giảm 91 lỗi syntax P2) và nâng `R2I Phase 2` lên `57.85`, chứng minh giới hạn biên dịch ~15.91% hiện tại chủ yếu đến từ ngữ cảnh đa file và cấu hình đầu vào inference.
 
+### 4.3. Ma Trận Lịch Sử Sửa Đổi Mã Nguồn Qua 3 Lần Chạy (File × Cell)
+
+Bảng dưới đây tổng hợp chính xác các file notebook, vị trí cell đã chỉnh sửa (hoặc giữ nguyên) và thời lượng thực thi ghi nhận trên Kaggle qua từng lần chạy EDA:
+
+| Notebook & Nhiệm vụ | Vị trí Cell / Thành phần | EDA Lần 1 (`2026-11-21`) | EDA Lần 2 (`2026-11-22`) | EDA Lần 3 (`2026-11-29`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **[sk2decompile-inference.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2decompile-inference.ipynb)**<br>*(880 mẫu, 2×T4)* | `Cell 7 (Code [4])` (`run_phase1.py`) & `Cell 11 (Code [6])` (`run_phase2.py`) | Chạy gốc ngày `2026-11-20` (`9230.655s`); đọc `ida_pseudo` thô (`17` prompt cắt >2048); chưa giải mã BPE ở `phase1_ir` & `recovered_code`. | **Không sửa / Không chạy lại** (dùng lại output Lần 1). | **Không sửa / Không chạy lại** (Lộ trình 1 — CPU-only, dùng lại output Lần 1). |
+| **[sk2-evaluate-exe-r2i.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-evaluate-exe-r2i.ipynb)**<br>*(880 mẫu, CPU)* | `Cell 4 (Code [2])`<br>*(Re-compilation)* | 9 header cơ bản + giải mã `Ġ/Ċ/ĉ` + `gcc -O0 -c` nghiêm ngặt. | Thêm `sanitize_c_code()` v1 + **vòng lặp regex cắt từ khóa** (`\b(kw)([a-zA-Z0-9_])`). | **Xóa regex cắt từ khóa**; mở rộng `STD_HEADERS` (typedef IDA/MySQL); lọc `func_dep`; thêm `gcc_flags` (`-std=gnu99`, `-Wno-*`). |
+| **[sk2-evaluate-exe-r2i.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-evaluate-exe-r2i.ipynb)**<br>*(880 mẫu, CPU)* | `Cell 6 (Code [3])`<br>*(Phân loại lỗi & Type-Stub)* | `gcc -fsyntax-only` nghiêm ngặt; hardcoded `/kaggle/tmp`. | Vá `FileNotFoundError` (`/kaggle/tmp/sk2_full_eval.jsonl`) bằng `glob.glob` + `os.makedirs`. | Đồng bộ `GCC_COMPAT_FLAGS` + lọc `func_dep`; nạp `inf_type.py`; thêm `generate_type_stubs()` xuất `re_comp_type_stubbed` (`+4` mẫu). |
+| **[sk2-evaluate-exe-r2i.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-evaluate-exe-r2i.ipynb)**<br>*(880 mẫu, CPU)* | `Cell 12 (Code [6])` & `Cell 14 (Code [7])`<br>*(R2I & `run.py`)* | `clean_code` chỉ thay `Ġ/Ċ/ĉ`; `run.py` dùng `float(sub.mean())` (gộp `0.0`). | `Cell 12`: chèn regex cắt từ khóa; `Cell 14`: đổi thành `sub[sub > 0].mean()`. | `Cell 12`: **xóa regex cắt từ khóa**, đồng bộ `STD_HEADERS` + lọc `func_dep`; `Cell 14` & các cell `2, 8, 10, 15, 17` giữ nguyên chạy `Run All` (`381.15s`). |
+| **[sk2-humaneval-exe.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2-humaneval-exe.ipynb)**<br>*(567 mẫu, 2×T4 / CPU)* | `Cells 1–8` *(Inference P1/P2)* & `Cell 10 (Code [7])` *(Eval)* | Chạy full (`2608.39s`). `Cell 10` dùng `extract_c_code` cơ bản + `header.split()[-1]` + `gcc -O0` → `0.71%`. | **Chỉ chạy lại `Cell 10` (CPU)** trên `.jsonl` cũ: thêm 10 header, `sanitize_c_code` v1, đổi tên hàm trước `(`, `-std=gnu99 -lm`. | Chạy full (`2621.97s`, P2 `9m08s`). `Cell 10`: `glob.glob` `P1+P2`, `sanitize_c_code` v2 (`SAFE_PREFIX_PATTERN`), `fix_param_shadowing()`, `balance_braces()`, Ablation P1 vs P2 & 8 lớp lỗi. |
+
 ---
 
 ## 5. So Sánh Với Bài Báo Gốc
@@ -276,7 +304,7 @@ Qua kiểm tra trực tiếp mã nguồn [sk2decompile-inference.ipynb](file:///
 1. **Lệch chuẩn đầu vào (Input Normalization Mismatch) — Tác nhân lớn nhất trên 880 mẫu:**  
    Notebook suy luận đã truyền cột mã giả thô `ida_pseudo` (còn nguyên macro, kiểu Hex-Rays chưa chuẩn hóa) thay vì `ida_pseudo_norm` mà mô hình Phase 1 được huấn luyện.
 2. **Lệch Prompt Template & Rác BPE trong `phase1_ir`:**  
-   Prompt sử dụng trong notebook (`### Instruction: Decompile...`) khác với định dạng huấn luyện chuẩn của SK²Decompile; đồng thời chuỗi `phase1_ir` truyền sang Phase 2 vẫn giữ nguyên ký tự BPE thô `Ġ`/`Ċ`, làm giảm chất lượng sinh của Phase 2 và gây ra hiện tượng **142 mẫu gãy biên dịch, 56 mẫu gãy thực thi** ở HumanEval-C.
+   Prompt dùng trong [sk2decompile-inference.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2decompile-inference.ipynb) ở `Cell 7` (`# This is the assembly/pseudo code:\n...\n# What is the source code?\n`) và `Cell 11` (`# This is the intermediate representation:\n...\n# Rename identifiers to make it readable:\n`) vẫn truyền nguyên chuỗi `phase1_ir` chứa ký tự BPE thô `Ġ`/`Ċ`/`ĉ` vào Phase 2 (trên tập 880 mẫu), làm suy giảm chất lượng sinh của Phase 2; ngay cả trên HumanEval-C khi Phase 1 đã dùng `ida_pseudo_norm`, Phase 2 vẫn gây ra **142 mẫu gãy biên dịch, 56 mẫu gãy thực thi**.
 3. **Thiếu bước tinh chỉnh RL (`pseudo-ir-src-rl`) hoặc suy luận Phase 2 chưa bảo toàn AST:**  
    Trong bài báo, chênh lệch từ `pseudo-ir-src` (63.75%) lên `69.00%` đến từ RL, và đặc biệt pipeline của tác giả có hậu xử lý đồng bộ Phase 1 → Phase 2 chặt chẽ hơn. Ở trọng số công khai hiện tại, **Phase 2 đang đánh đổi mạnh tính đúng đắn lấy khả năng đọc** (`38.45% → 29.28%`).
 4. **Giới hạn ngữ cảnh (`max_len = 4096`) & phần cứng (`2 × T4`):**  
