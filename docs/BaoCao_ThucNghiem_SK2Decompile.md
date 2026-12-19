@@ -57,7 +57,7 @@ Binary / Stripped O0-O3
 
 ### 1.3. Chuẩn Hóa & Tối Ưu Hóa Bằng Học Tăng Cường (RL)
 - **Tiền xử lý dữ liệu (Data Normalization):** Loại bỏ thông tin nhiễu và chuẩn hóa biểu diễn IDA thành `ida_pseudo_norm` trước khi đưa vào Phase 1.
-- **Tối ưu hóa bằng Reinforcement Learning (GRPO / RL):** Ở Phase 1, bài báo áp dụng bước tinh chỉnh RL (`pseudo-ir-src-rl`) sử dụng phần thưởng kết hợp giữa độ tương đồng cấu trúc, khả năng biên dịch (*Re-compilation*) và kiểm tra thực thi (*Re-executability*) để ép mô hình giữ vững tính đúng đắn chức năng trước khi chuyển sang Phase 2.
+- **Tối ưu hóa bằng Reinforcement Learning (RL):** Bài báo áp dụng bước tinh chỉnh RL (`pseudo-ir-src-rl`) cho **cả hai pha** (Phase 1 và Phase 2). Trong đó, hàm phần thưởng RL của Phase 1 (Công thức 3 trong bài báo gốc) chỉ dựa trên **kiểm tra biên dịch từ trình biên dịch** và **độ trùng khớp tên placeholder** — **không sử dụng kiểm tra thực thi (unit-test)** trong vòng lặp RL.
 
 ---
 
@@ -71,8 +71,8 @@ Bài báo đánh giá SK²Decompile trên các bộ benchmark chuẩn và tập 
 ### 2.2. Hệ Thống Thước Đo (Metrics)
 1. **Re-compilation Rate (%):** Tỷ lệ mẫu sau dịch ngược được trình biên dịch `gcc` biên dịch thành công thành object file / binary.
 2. **Re-executability Rate (%):** Tỷ lệ mẫu không chỉ biên dịch được mà còn vượt qua toàn bộ unit-test gốc (thước đo vàng về bảo toàn ngữ nghĩa).
-3. **R2I (Relative Readability Index):** Thước đo tự động đánh giá chất lượng đặt tên định danh của Phase 2 so với Phase 1 và Ground Truth (trên thang phần trăm, đo mức cải thiện khả năng đọc tương đối).
-4. **GPT-Judge Readability (1–5) & Edit Similarity:** Điểm chấm khả năng đọc bởi LLM (thang 5) và độ tương đồng chuỗi/token với mã nguồn gốc.
+3. **R2I (Relative Readability Index):** Thước đo tự động đánh giá **độ dễ đọc về mặt cấu trúc mã nguồn dựa trên cây cú pháp trừu tượng (AST)** (trên thang phần trăm, đo mức cải thiện khả năng đọc cấu trúc tương đối).
+4. **GPT-Judge Readability (1–5) & Edit Similarity:** Điểm chấm khả năng đọc bởi LLM (thang 5), trong đó **việc đánh giá chất lượng đặt tên định danh (identifier naming) do GPT-Judge đảm nhiệm**, kèm độ tương đồng chuỗi/token với mã nguồn gốc.
 
 ### 2.3. Kết Quả Công Bố Chính Thức Trong Bài Báo Gốc
 
@@ -90,7 +90,7 @@ Bài báo đánh giá SK²Decompile trên các bộ benchmark chuẩn và tập 
 **Nghiên cứu Ablation trong bài báo gốc trên HumanEval-C:**
 - `pseudo-src` (dịch ngược trực tiếp không qua IR trung gian): **~54.86%** Re-executability.
 - `pseudo-ir-src` (hai pha Skeleton → Skin, chưa có RL): **63.75%** Re-executability.
-- `pseudo-ir-src-rl` (hai pha + tối ưu RL cho Phase 1): **69.00%** Re-executability.
+- `pseudo-ir-src-rl` (hai pha + tối ưu RL cho **cả hai pha**): **69.00%** Re-executability.
 - **Cải thiện Readability (R2I):** Tăng **+18.4%** trên ExeBench và **+29.4%** trên GitHub2025.
 
 ---
@@ -151,7 +151,7 @@ Qua kiểm tra trực tiếp dữ liệu log ở Lần 1, 4 lỗi hạ tầng đ
 #### Kết quả EDA Lần 2
 - **Tập 880 mẫu Real-world C:**
   - **Re-compilation:** **11.59%** (`O0: 15.32%`, `O1: 5.53%`, `O2: 9.00%`, `O3: 15.77%`) — **giảm -3.86% so với Lần 1**.
-  - **R2I Phase 1 / Phase 2:** **79.38 / 54.56** (`O0: 67.53/62.53`, `O1: 79.76/51.77`, `O2: 100.00/33.33`, `O3: 72.85/67.34`) — phản ánh thực chất chất lượng đặt tên trên tập hàm hợp lệ AST.
+  - **R2I Phase 1 / Phase 2:** **79.38 / 54.56** (`O0: 67.53/62.53`, `O1: 79.76/51.77`, `O2: 100.00/33.33`, `O3: 72.85/67.34`) — phản ánh thực chất độ dễ đọc cấu trúc mã nguồn trên tập hàm hợp lệ AST.
   - **Edit Similarity:** **29.42%**.
   - **Phân loại lỗi:** Lỗi cú pháp Phase 1 tăng `136 → 178`, lỗi cú pháp Phase 2 vọt từ **`183 → 270` (+87 mẫu)**; lỗi lan truyền tăng `727 → 760`.
 - **Tập 567 mẫu HumanEval-C:**
@@ -290,7 +290,6 @@ Bảng dưới đây tổng hợp chính xác các file notebook, vị trí cell
 
 | Thước đo & Tập dữ liệu | Bài báo gốc (SK²Decompile RL) | Thực nghiệm EDA Lần 3 (Phase 2) | Thực nghiệm EDA Lần 3 (Phase 1 IR) | Khoảng cách (Gap) |
 | :--- | :---: | :---: | :---: | :---: |
-| **HumanEval-C Re-Comp (AVG)** | ~85%+ *(giả định từ RL)* | **53.62%** | **76.90%** | -8.1% (P1) / -31.4% (P2) |
 | **HumanEval-C Re-Exec (O0)** | **86.59%** | 37.20% | **53.05%** | -33.54% (P1) / -49.39% (P2) |
 | **HumanEval-C Re-Exec (O1)** | **70.59%** | 35.29% | **39.22%** | -31.37% (P1) / -35.30% (P2) |
 | **HumanEval-C Re-Exec (O2)** | **61.31%** | 22.63% | **31.39%** | -29.92% (P1) / -38.68% (P2) |
@@ -326,4 +325,4 @@ Qua kiểm tra trực tiếp mã nguồn [sk2decompile-inference.ipynb](file:///
 Các kết quả từ 3 vòng thử nghiệm `SK²Decompile` tạo cơ sở khảo sát định hướng cho nghiên cứu **DR-DAR** tương lai (chưa phải kiến trúc DR-DAR đã triển khai), gợi ý 3 hướng đáng thăm dò tiếp:
 1. **Hướng đặt tên bảo toàn cấu trúc ("Safe Skin"):** Thay vì dùng đầu ra văn bản tự do của Phase 2, có thể thăm dò việc dùng Phase 2 chỉ để trích xuất bảng ánh xạ tên định danh (`var_1 → threshold`, `func_0 → find_max`), sau đó **thay thế có kiểm soát trên cây AST của Phase 1** (kiểm tra trùng từ khóa C và symbol `<string.h>/<stdlib.h>`) nhằm giữ được mức Re-exec **≥ 38.45%** của Phase 1 cùng Readability cao hơn.
 2. **Kiểm chứng lại pipeline suy luận chuẩn hóa ([sk2decompile-inference.ipynb](file:///d:/UIT/Malw-Obf-LLM/SK2Decompile-EDA/notebook/sk2decompile-inference.ipynb)):** Thử nghiệm dùng đúng đầu vào `ida_pseudo_norm`, đồng bộ prompt theo đặc tả huấn luyện và giải mã sạch `Ġ/Ċ` *trước khi* đưa `phase1_ir` vào Phase 2 để đo chính xác khoảng cách còn lại so với `63.75%–69.00%` của bài báo gốc.
-3. **Thăm dò vai trò tiền xử lý cấu trúc trước bài toán Mã độc & Mã bị Rối:** Với đặc tính **Phase 1 đạt 82.30% khả năng biên dịch lại trên mã sạch `-O3`**, đáng khảo sát thêm xem liệu một pha tách cấu trúc tương tự Phase 1 có thể hỗ trợ làm sạch bước đầu trước khi đưa mã bị làm rối sang mô hình suy luận ngữ nghĩa hay không (được kiểm chứng tiếp ở chuỗi thực nghiệm `BINDEOFBENCH`).
+3. **Thăm dò vai trò tiền xử lý cấu trúc trước bài toán Mã độc & Mã bị Rối:** Với đặc tính **Phase 1 đạt 82.30% khả năng biên dịch lại trên mã sạch `-O3`**, đáng khảo sát thêm ở các pha nghiên cứu độc lập tiếp theo xem liệu một pha tách cấu trúc tương tự Phase 1 có thể hỗ trợ làm sạch bước đầu trước khi đưa mã bị làm rối sang mô hình suy luận ngữ nghĩa hay không.
