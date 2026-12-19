@@ -1,0 +1,310 @@
+{
+  "total_samples": 880,
+  "phase1_error_counts_safe": {
+    "type_or_symbol_error": 576,
+    "none": 147,
+    "syntax_error": 116,
+    "other_compile_error": 41
+  },
+  "phase2_error_counts_safe": {
+    "type_or_symbol_error": 573,
+    "syntax_error": 191,
+    "none": 92,
+    "other_compile_error": 24
+  },
+  "phase1_error_counts_raw": {
+    "type_or_symbol_error": 580,
+    "none": 142,
+    "syntax_error": 119,
+    "other_compile_error": 39
+  },
+  "phase2_error_counts_raw": {
+    "type_or_symbol_error": 692,
+    "syntax_error": 184,
+    "none": 3,
+    "other_compile_error": 1
+  },
+  "paper_a8_failure_hints": {
+    "other": 662,
+    "contextual_boundary": 126,
+    "none": 92
+  },
+  "propagated_errors_p1_to_p2": 727,
+  "fixed_by_phase2": 6,
+  "broken_by_phase2": 61,
+  "rescued_by_safe_spacer_p1": 6,
+  "rescued_by_safe_spacer_p2": 89,
+  "rescued_by_type_stubbing": 5,
+  "error_examples": [
+    {
+      "index": 0,
+      "func_name": "mi_cmp_dynamic_unique",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpg85hjgzc/prog.c:26:33: error: unknown type name ‘mi_comp_t’"
+    },
+    {
+      "index": 6,
+      "func_name": "dump_header_page",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmp5xo3iu80/prog.c:26:32: error: ‘translog_file_header_tth’ undeclared (first use in this function)"
+    },
+    {
+      "index": 8,
+      "func_name": "my_mb_wc_latin1",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpdjbr1vjr/prog.c:26:60: error: unknown type name ‘constunsignedchar’; did you mean ‘unsigned char’?"
+    },
+    {
+      "index": 10,
+      "func_name": "ma_close",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpu7kow9by/prog.c:26:20: error: expected ‘;’, ‘,’ or ‘)’ before ‘*’ token"
+    },
+    {
+      "index": 15,
+      "func_name": "translog_scanner_set_last_page",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmp8ng3ktww/prog.c:26:5: error: two or more data types in declaration specifiers"
+    },
+    {
+      "index": 16,
+      "func_name": "usage",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmp3ziwq9uj/prog.c:26:42: error: ‘PACKAGE_NAME’ undeclared (first use in this function)"
+    },
+    {
+      "index": 19,
+      "func_name": "int10_to_str",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpouhj_la4/prog.c:26:227: error: ‘returnp’ undeclared (first use in this function)"
+    },
+    {
+      "index": 20,
+      "func_name": "ma_init_alloc_root",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmp261ozinl/prog.c:26:25: error: unknown type name ‘ma_alloc_t’"
+    },
+    {
+      "index": 21,
+      "func_name": "my_coll_parser_scan_rule",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpimxfvxkg/prog.c:26:30: error: unknown type name ‘my_coll_parser_t’"
+    },
+    {
+      "index": 22,
+      "func_name": "ggml_compute_forward_diag_mask_f32",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpvmpdgr_y/prog.c:26:12: error: unknown type name ‘conststructggml_init_neuron’"
+    },
+    {
+      "index": 23,
+      "func_name": "ggml_numa_init",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpnjtllfq3/prog.c:26:27: error: ‘staticboolnuma_initialized’ undeclared (first use in this function)"
+    },
+    {
+      "index": 26,
+      "func_name": "mariadb_get_socket",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpw5d41day/prog.c:26:24: error: unknown type name ‘MARIA_STMT’"
+    },
+    {
+      "index": 43,
+      "func_name": "JS_SetPropertyStr",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpodmulify/prog.c:26:23: error: unknown type name ‘JSContext’"
+    },
+    {
+      "index": 46,
+      "func_name": "mi_delete_static_record",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpdz6hk9l8/prog.c:26:11: error: unknown type name ‘M1_type’"
+    },
+    {
+      "index": 50,
+      "func_name": "bitmap_is_set_all",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpzn_9fz3r/prog.c:26:24: error: unknown type name ‘bitmap’"
+    },
+    {
+      "index": 52,
+      "func_name": "my_casefold_mb",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmp1egidv0k/prog.c:26:23: error: unknown type name ‘my_charset_info_t’"
+    },
+    {
+      "index": 54,
+      "func_name": "my_uca_copy_page",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpdx6n2ahp/prog.c:26:5: error: two or more data types in declaration specifiers"
+    },
+    {
+      "index": 55,
+      "func_name": "JS_SetThisTimeValue",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpri7d2axg/prog.c:26:21: error: unknown type name ‘JSContext’"
+    },
+    {
+      "index": 57,
+      "func_name": "blst_p2_mult",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmp06uephwm/prog.c:26:36: error: unknown type name ‘constunsignedchar’; did you mean ‘unsigned char’?"
+    },
+    {
+      "index": 58,
+      "func_name": "extend_area_on_page",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmp9tlyp6jc/prog.c:26:5: error: two or more data types in declaration specifiers"
+    },
+    {
+      "index": 59,
+      "func_name": "my_caseup_ucs2",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmp5l1o_0ue/prog.c:26:170: error: conflicting types for ‘in_p’; have ‘long long int’"
+    },
+    {
+      "index": 61,
+      "func_name": "print_aria_log_control",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpa65lqg_8/prog.c:26:353: error: ‘unsignedshortblocksize’ undeclared (first use in this function)"
+    },
+    {
+      "index": 63,
+      "func_name": "ssz_add_builders",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpyjsjcxeg/prog.c:26:23: error: unknown type name ‘ssz_t’; did you mean ‘ssize_t’?"
+    },
+    {
+      "index": 75,
+      "func_name": "gc_decref",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpltac9nan/prog.c:26:16: error: unknown type name ‘gc_t’"
+    },
+    {
+      "index": 78,
+      "func_name": "ok",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmph4mmz1gs/prog.c:26:33: error: ‘va_listap’ undeclared (first use in this function); did you mean ‘va_list’?"
+    },
+    {
+      "index": 79,
+      "func_name": "spdlog::details::z_formatter<spdlog::details::scoped_padder>::format(spdlog::details::log_msg const&, tm const&, fmt::v8::basic_memory_buffer<char, 250ul, std::allocator<char>>&)",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmp73qb543b/prog.c:26:15: error: expected ‘)’ before ‘::’ token"
+    },
+    {
+      "index": 87,
+      "func_name": "rebuild_table",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpu0szdriz/prog.c:26:217: error: ‘verbose’ undeclared (first use in this function)"
+    },
+    {
+      "index": 91,
+      "func_name": "trnman_new_trn",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmprl4qqnz0/prog.c:26:17: error: unknown type name ‘lf_pinbox’"
+    },
+    {
+      "index": 92,
+      "func_name": "StartTree::Builder<StartTree::NJMatrix<float>>::constructTreeInMemory(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, double*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&)",
+      "opt": "O0",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmp2mrolspb/prog.c:26:19: error: expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘::’ token"
+    },
+    {
+      "index": 95,
+      "func_name": "POINTonE1_mult_glv",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpeboi076p/prog.c:26:25: error: unknown type name ‘f2elm_t’"
+    }
+  ]
+}

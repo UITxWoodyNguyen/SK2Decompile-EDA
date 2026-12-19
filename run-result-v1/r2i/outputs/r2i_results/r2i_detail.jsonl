@@ -1,0 +1,12 @@
+{"decompiler": "ida_baseline", "total_rows": 128, "parsed_rows": 128, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.43, "r2i_paper_zero_fill": 0.43}
+{"decompiler": "sk2_phase1", "total_rows": 128, "parsed_rows": 128, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.69, "r2i_paper_zero_fill": 0.69}
+{"decompiler": "sk2_phase2", "total_rows": 128, "parsed_rows": 128, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.72, "r2i_paper_zero_fill": 0.72}
+{"decompiler": "ida_baseline", "total_rows": 133, "parsed_rows": 133, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.44, "r2i_paper_zero_fill": 0.44}
+{"decompiler": "sk2_phase1", "total_rows": 133, "parsed_rows": 133, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.74, "r2i_paper_zero_fill": 0.74}
+{"decompiler": "sk2_phase2", "total_rows": 133, "parsed_rows": 133, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.74, "r2i_paper_zero_fill": 0.74}
+{"decompiler": "ida_baseline", "total_rows": 137, "parsed_rows": 137, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.39, "r2i_paper_zero_fill": 0.39}
+{"decompiler": "sk2_phase1", "total_rows": 137, "parsed_rows": 137, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.76, "r2i_paper_zero_fill": 0.76}
+{"decompiler": "sk2_phase2", "total_rows": 137, "parsed_rows": 137, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.77, "r2i_paper_zero_fill": 0.77}
+{"decompiler": "ida_baseline", "total_rows": 129, "parsed_rows": 129, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.38, "r2i_paper_zero_fill": 0.38}
+{"decompiler": "sk2_phase1", "total_rows": 129, "parsed_rows": 129, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.76, "r2i_paper_zero_fill": 0.76}
+{"decompiler": "sk2_phase2", "total_rows": 129, "parsed_rows": 129, "parse_rate_pct": 100.0, "r2i_valid_mean": 0.76, "r2i_paper_zero_fill": 0.76}

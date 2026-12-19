@@ -1,6 +1,0 @@
-opt,re_compilation,re_comp_type_stubbed,re_executability,r2i_phase1,r2i_readability,edit_similarity
-O0,22.07,22.97,0.0,69.72,57.84,31.22
-O1,8.29,8.29,0.0,74.41,59.66,30.04
-O2,13.0,13.0,0.0,88.89,44.44,30.43
-O3,17.84,18.67,0.0,72.85,67.34,26.35
-ALL_AVG,15.45,15.91,0.0,76.09,57.85,29.42

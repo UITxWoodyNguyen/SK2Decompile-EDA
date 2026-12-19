@@ -1,0 +1,4 @@
+r2i O0 ida_baseline: 43.52, r2i O0 sk2_phase1: 69.29, r2i O0 sk2_phase2: 70.26, 
+r2i O1 ida_baseline: 42.22, r2i O1 sk2_phase1: 70.12, r2i O1 sk2_phase2: 71.04, 
+r2i O2 ida_baseline: 43.57, r2i O2 sk2_phase1: 69.90, r2i O2 sk2_phase2: 70.23, 
+r2i O3 ida_baseline: 45.85, r2i O3 sk2_phase1: 67.70, r2i O3 sk2_phase2: 67.71, 

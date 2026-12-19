@@ -1,0 +1,341 @@
+{
+  "total_samples": 567,
+  "phase1_error_breakdown_safe": {
+    "none": 238,
+    "assertion_or_abort_error": 187,
+    "syntax_error": 48,
+    "segfault_error": 30,
+    "other_compile_error": 30,
+    "type_or_symbol_error": 27,
+    "infinite_loop_timeout": 6,
+    "runtime_signal_error": 1
+  },
+  "phase2_error_breakdown_safe": {
+    "none": 166,
+    "assertion_or_abort_error": 113,
+    "type_or_symbol_error": 110,
+    "syntax_error": 100,
+    "other_compile_error": 59,
+    "segfault_error": 17,
+    "infinite_loop_timeout": 2
+  },
+  "phase1_error_breakdown_raw": {
+    "none": 221,
+    "assertion_or_abort_error": 176,
+    "type_or_symbol_error": 63,
+    "syntax_error": 58,
+    "segfault_error": 29,
+    "other_compile_error": 13,
+    "infinite_loop_timeout": 6,
+    "runtime_signal_error": 1
+  },
+  "phase2_error_breakdown_raw": {
+    "type_or_symbol_error": 420,
+    "syntax_error": 143,
+    "none": 4
+  },
+  "paper_a8_failure_hints": {
+    "other": 274,
+    "none": 166,
+    "contextual_boundary": 120,
+    "arithmetic_magic_const": 7
+  },
+  "rescued_by_safe_spacer_p1_comp": 40,
+  "rescued_by_safe_spacer_p2_comp": 294,
+  "transition_compile_safe": {
+    "fixed_by_p2": 6,
+    "broken_by_p2": 170,
+    "both_pass": 292,
+    "both_fail": 99
+  },
+  "transition_exec_safe": {
+    "fixed_by_p2": 2,
+    "broken_by_p2": 74,
+    "both_pass": 164,
+    "both_fail": 327
+  },
+  "transition_compile_raw": {
+    "fixed_by_p2": 0,
+    "broken_by_p2": 429,
+    "both_pass": 4,
+    "both_fail": 134
+  },
+  "transition_exec_raw": {
+    "fixed_by_p2": 0,
+    "broken_by_p2": 217,
+    "both_pass": 4,
+    "both_fail": 346
+  },
+  "phase2_failed_examples": [
+    {
+      "index": "HumanEval-C-1",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "segfault_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGSEGV"
+    },
+    {
+      "index": "HumanEval-C-1",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "segfault_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGSEGV"
+    },
+    {
+      "index": "HumanEval-C-2",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpgakbtcm4/prog.c:27:46: error: ‘returnx’ undeclared (first use in this function)"
+    },
+    {
+      "index": "HumanEval-C-5",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "segfault_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpl9owzw8y/prog.c:27:61: error: ‘elsei’ undeclared (first use in this function)"
+    },
+    {
+      "index": "HumanEval-C-5",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "segfault_error",
+      "p2_err_type": "segfault_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGSEGV"
+    },
+    {
+      "index": "HumanEval-C-6",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpqt5lm0nm/prog.c:28:52: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-6",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmplbi9u80t/prog.c:28:518: error: ‘num_levels_found’ undeclared here (not in a function); did you mean ‘num_levels’?"
+    },
+    {
+      "index": "HumanEval-C-6",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpuceh1zng/prog.c:28:518: error: ‘num_levels_found’ undeclared here (not in a function); did you mean ‘num_levels’?"
+    },
+    {
+      "index": "HumanEval-C-7",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "other_compile_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpcct0qb2o/prog.c:28:112: error: ‘num_matching_strings’ redeclared as different kind of symbol"
+    },
+    {
+      "index": "HumanEval-C-7",
+      "func_name": "func0",
+      "opt": "O1",
+      "p1_err_type": "none",
+      "p2_err_type": "other_compile_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmp69wqvf7k/prog.c:28:289: error: invalid type argument of unary ‘*’ (have ‘int’)"
+    },
+    {
+      "index": "HumanEval-C-8",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpo0fj5x8g/prog.c:26:5: error: expected identifier or ‘(’ before ‘long’"
+    },
+    {
+      "index": "HumanEval-C-9",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmppq9fbvnd/prog.c:27:30: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-9",
+      "func_name": "func0",
+      "opt": "O1",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpwlavoztf/prog.c:27:35: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-9",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "none",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmp5mapbmqf/prog.c:27:24: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-9",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "none",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpzre_qo2y/prog.c:27:24: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-10",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGABRT"
+    },
+    {
+      "index": "HumanEval-C-10",
+      "func_name": "func0",
+      "opt": "O1",
+      "p1_err_type": "segfault_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpgqebfiuf/prog.c:28:177: error: ‘gotoL1’ undeclared (first use in this function)"
+    },
+    {
+      "index": "HumanEval-C-10",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGABRT"
+    },
+    {
+      "index": "HumanEval-C-10",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGABRT"
+    },
+    {
+      "index": "HumanEval-C-11",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "none",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpxwnsgcts/prog.c:28:195: error: ‘elsec’ undeclared (first use in this function)"
+    },
+    {
+      "index": "HumanEval-C-12",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "none",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "contextual_boundary",
+      "p2_msg": "/tmp/tmpd2wxwkjp/prog.c:27:33: error: ‘intmax’ undeclared (first use in this function); did you mean ‘intmax_t’?"
+    },
+    {
+      "index": "HumanEval-C-13",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGABRT"
+    },
+    {
+      "index": "HumanEval-C-14",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "type_or_symbol_error",
+      "p2_err_type": "type_or_symbol_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpz1pukosw/prog.c:28:233: error: redefinition of ‘j’"
+    },
+    {
+      "index": "HumanEval-C-15",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGABRT"
+    },
+    {
+      "index": "HumanEval-C-15",
+      "func_name": "func0",
+      "opt": "O1",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGABRT"
+    },
+    {
+      "index": "HumanEval-C-15",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "segfault_error",
+      "p2_err_type": "segfault_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGSEGV"
+    },
+    {
+      "index": "HumanEval-C-15",
+      "func_name": "func0",
+      "opt": "O3",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "assertion_or_abort_error",
+      "failure_hint": "other",
+      "p2_msg": "SIGABRT"
+    },
+    {
+      "index": "HumanEval-C-17",
+      "func_name": "func0",
+      "opt": "O0",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmp97rewshq/prog.c:28:5: error: expected identifier or ‘(’ before ‘long’"
+    },
+    {
+      "index": "HumanEval-C-17",
+      "func_name": "func0",
+      "opt": "O1",
+      "p1_err_type": "assertion_or_abort_error",
+      "p2_err_type": "other_compile_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpkg4fp8vi/prog.c:28:154: error: called object ‘strlen’ is not a function or function pointer"
+    },
+    {
+      "index": "HumanEval-C-17",
+      "func_name": "func0",
+      "opt": "O2",
+      "p1_err_type": "syntax_error",
+      "p2_err_type": "syntax_error",
+      "failure_hint": "other",
+      "p2_msg": "/tmp/tmpu8fk2p1i/prog.c:28:56: error: called object ‘strlen’ is not a function or function pointer"
+    }
+  ]
+}

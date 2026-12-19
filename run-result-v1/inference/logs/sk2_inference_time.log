@@ -1,0 +1,40 @@
+[P1] Model loaded in 407.26s | VRAM=0, 12295 MiB, 15360 MiB | 1, 12295 MiB, 15360 MiB
+
+=== PHASE 1 (realworld) | LLM4Binary/sk2decompile-struct-6.7b ===
+Samples=880 | Truncated=0 | InfTime=4171.13s (4.740s/func)
+GenTokens=291050 | Speed=69.78 tok/s | Cost=0.26 GPU-h/100
+DecodeMethods={'bytelevel_tokens': 870, 'raw_text': 10}
+VRAM=0, 13069 MiB, 15360 MiB | 1, 13069 MiB, 15360 MiB
+SamplePreview(method=bytelevel_tokens):
+  RAW  : 'intĠlonglongmi_cmp_dynamic_unique(type1*Ġvar1,ĠunsignedĠchar*Ġvar2,ĠunsignedĠchar*Ġvar3,ĠunsignedĠchar*Ġvar4)Ġ{ĊunsignedĠchar*Ġvar5;ĊunsignedĠchar*Ġvar6;ĊintĠva'
+  CLEAN: 'int longlongmi_cmp_dynamic_unique(type1* var1, unsigned char* var2, unsigned char* var3, unsigned char* var4) {\nunsigned char* var5;\nunsigned char* var6;\nint va'
+
+=== PHASE 1 (humaneval) | LLM4Binary/sk2decompile-struct-6.7b ===
+Samples=567 | Truncated=1 | InfTime=1237.71s (2.183s/func)
+GenTokens=119875 | Speed=96.85 tok/s | Cost=0.12 GPU-h/100
+DecodeMethods={'bytelevel_tokens': 529, 'raw_text': 38}
+VRAM=0, 13069 MiB, 15360 MiB | 1, 13069 MiB, 15360 MiB
+SamplePreview(method=bytelevel_tokens):
+  RAW  : 'intĠlonglongfunc0(float*Ġvar1,ĠintĠvar2,ĠfloatĠvar3)Ġ{ĊĠintĠvar4,Ġvar5;ĊĠforĠ(var4Ġ=Ġ0;Ġvar4Ġ<Ġvar2;Ġvar4++)Ġ{ĊĠĠforĠ(var5Ġ=Ġvar4Ġ+Ġ1;Ġvar5Ġ<Ġvar2;Ġvar5++)Ġ{ĊĠĠ'
+  CLEAN: 'int longlongfunc0(float* var1, int var2, float var3) {\n int var4, var5;\n for (var4 = 0; var4 < var2; var4++) {\n  for (var5 = var4 + 1; var5 < var2; var5++) {\n  '
+
+[P2] Model loaded in 385.43s | VRAM=0, 12295 MiB, 15360 MiB | 1, 12295 MiB, 15360 MiB
+
+=== PHASE 2 (realworld) | LLM4Binary/sk2decompile-ident-6.7b ===
+Samples=880 | Truncated=0 | InfTime=4651.06s (5.285s/func)
+GenTokens=324165 | Speed=69.70 tok/s | Cost=0.29 GPU-h/100
+DecodeMethods={'raw_text': 782, 'bytelevel_tokens': 98}
+VRAM=0, 13317 MiB, 15360 MiB | 1, 13317 MiB, 15360 MiB
+SamplePreview(method=raw_text):
+  RAW  : 'intlonglongmi_cmp_dynamic_unique(mi_comp_t*comp,unsignedchar*key1,unsignedchar*key2,unsignedchar*rec){unsignedchar*dynrec;unsignedchar*old_buf;intret;dynrec=my_'
+  CLEAN: 'intlonglongmi_cmp_dynamic_unique(mi_comp_t*comp,unsignedchar*key1,unsignedchar*key2,unsignedchar*rec){unsignedchar*dynrec;unsignedchar*old_buf;intret;dynrec=my_'
+
+=== PHASE 2 (humaneval) | LLM4Binary/sk2decompile-ident-6.7b ===
+Samples=567 | Truncated=0 | InfTime=969.03s (1.709s/func)
+GenTokens=95591 | Speed=98.65 tok/s | Cost=0.09 GPU-h/100
+DecodeMethods={'raw_text': 538, 'bytelevel_tokens': 29}
+VRAM=0, 13317 MiB, 15360 MiB | 1, 13317 MiB, 15360 MiB
+SamplePreview(method=raw_text):
+  RAW  : 'intlonglongfunc0(float*x,intn,floateps){inti,j;for(i=0;i<n;i++){for(j=i+1;j<n;j++){if(fabs(x[i]-x[j])<eps){return1;}}}return0;}'
+  CLEAN: 'intlonglongfunc0(float*x,intn,floateps){inti,j;for(i=0;i<n;i++){for(j=i+1;j<n;j++){if(fabs(x[i]-x[j])<eps){return1;}}}return0;}'
+

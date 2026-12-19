@@ -1,4 +1,0 @@
-r2i O0 sk2_phase1: 69.72, r2i O0 sk2_phase2: 57.84, 
-r2i O1 sk2_phase1: 74.41, r2i O1 sk2_phase2: 59.66, 
-r2i O2 sk2_phase1: 88.89, r2i O2 sk2_phase2: 44.44, 
-r2i O3 sk2_phase1: 72.85, r2i O3 sk2_phase2: 67.34, 
